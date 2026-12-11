@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Opening self-test gate",
+    "description": "Before the opening self-test score is recorded, every tool except reading files and running the test is denied.",
+    "detail": "README.md"
+  }
+}

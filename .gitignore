@@ -1,0 +1,11 @@
+# 本机状态，不进版本库
+_bak/
+*.log
+*.tmp
+check-docs-result.txt
+
+# 别把凭据提交上来
+*.credentials
+*.credentials.yaml
+.env
+config.json
