@@ -10,19 +10,21 @@
 
 ## §一、环境
 
-- 系统 / 运行时 / 关键路径：`<填>`
-- 已知坑：`.ps1` 需要 UTF-8 + BOM；PowerShell 5.1 没有 `??` 和三元；`.cmd` 里不写中文。
+- 系统 / 运行时 / 关键路径：`<填>`（模板核心需要 Python 3.8+）
+- 已知坑：Windows 的 `.cmd` 只写 ASCII、`.ps1` 存 UTF-8+BOM；macOS/Linux 的 shell 脚本用 LF。跨平台脚本改完跑一次最小用例。
 - 换机器先复验：所有「本机实测」都默认指上一台机器。
 
 ## §二、常用命令
 
+> 命令里的 `tools/notes`，Windows 写 `tools\notes.cmd`。
+
 | 操作 | 命令 |
 |---|---|
-| 搜笔记 | `tools\notes.cmd find <词>` |
-| 文件地图 | `tools\notes.cmd index [-Full]` |
-| 记忆 | `tools\memory.cmd -Show 30` |
-| 体检 | `tools\notes.cmd check` |
-| 自测 | `tools\notes.cmd selftest` |
+| 搜笔记 | `tools/notes find <词>` |
+| 文件地图 | `tools/notes index [-Full]` |
+| 记忆 | `tools/notes mem -Show 30` |
+| 体检 | `tools/notes check` |
+| 自测 | `tools/notes selftest` |
 
 ## §三、插件与工具链
 

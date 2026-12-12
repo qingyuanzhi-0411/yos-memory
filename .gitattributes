@@ -1,7 +1,12 @@
-# 统一换行：Markdown 用 LF，Windows 脚本用 CRLF
+# 统一换行：Markdown / Python / shell 用 LF，Windows 脚本用 CRLF
 * text=auto
 *.md text eol=lf
-*.ps1 text eol=crlf
-*.cmd text eol=crlf
+*.py text eol=lf
+*.sh text eol=lf
 *.json text eol=lf
 *.yml text eol=lf
+*.yaml text eol=lf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+# POSIX 入口没有扩展名，必须 LF
+notes text eol=lf

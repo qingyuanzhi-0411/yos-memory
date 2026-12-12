@@ -3,13 +3,14 @@
 > 工作区：`<你的工作区>`　笔记根：`<你的笔记根>`
 > 宿主（DSH、Claude Code、Cursor 等）会在每个会话自动加载本文件。
 > 这里只放「不遵守就会出错」的约束；细节放别的文件，这里留指针。
+> **三端约定**：下文命令里的 `tools/notes`，Windows 换成 `tools\notes.cmd`，macOS/Linux 照写；两者是同一份 Python 核心 `tools/yos.py`，需要 Python 3.8+。
 
 ## 一、开场顺序
 
 1. 读 `MEMORY.md`、`PERSONA.md`、`HANDOFF.md`（文件名带 `-归档-` 的跳过）。
-2. 跑 `tools\notes.cmd selftest`，拿到 10 道题。
+2. 跑 `tools/notes selftest`，拿到 10 道题。
 3. 逐题作答，再对照 `SELFTEST.md` §九 末尾的答案。
-4. 全对后执行 `tools\notes.cmd selftest -Record 10/10`。
+4. 全对后执行 `tools/notes selftest -Record 10/10`。
 
 没有记下成绩之前，不要开始正式任务；装了闸门插件的话，其他工具会被拦下。
 
@@ -26,9 +27,9 @@
 1. **能验证的不要靠推断。** 数字、时间、路径、版本一律现读；推断只能写成问句。
 2. **用户说自己的事，照字面理解。** 别替他补全或引申。
 
-## 四、改脚本
+## 四、改工具脚本
 
-动 `.ps1` 之前先翻 `PowerShell脚本.md`；收尾恢复 UTF-8 BOM 并跑语法解析，别凭感觉交付。
+模板核心是 Python（`tools/yos.py`）：改前先读该文件头部的用法说明，改完跑 `python3 -m py_compile tools/yos.py`（Windows：`py -3 -m py_compile tools\yos.py`）和 `tools/notes check`，别凭感觉交付。平台专用脚本（`.ps1` / `.cmd` / `.sh`）另按各语言的编码与换行规范处理。
 
 ## 五、工作区红线
 

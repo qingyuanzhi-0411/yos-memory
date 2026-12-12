@@ -18,23 +18,25 @@
 ## 一、目录约定
 
 ```text
-<笔记根>\
+<笔记根>/
 ├─ AGENTS.md / MEMORY.md / PERSONA.md / HANDOFF.md / WORKSPACE.md / SELFTEST.md
 ├─ <领域>.md              成体系的操作手册
-├─ tools\                 notes / memory / find / index / check / lint / selftest / snapshot
-└─ _bak\                  成绩、日志、快照（不进 git）
+├─ tools/                 yos.py（核心）+ notes（macOS/Linux）/ notes.cmd（Windows）
+└─ _bak/                  成绩、日志、快照（不进 git）
 ```
 
 ## 二、工具
 
+> 三端同一个核心 `tools/yos.py`；命令里的 `tools/notes`，Windows 写 `tools\notes.cmd`。需要 Python 3.8+。
+
 | 命令 | 作用 |
 |---|---|
-| `tools\notes.cmd find <词>` | 全库搜正文，`-Context N` 带上下文，`-Title` 只搜标题 |
-| `tools\notes.cmd index [-Full]` | 文件清单 / 标题索引 |
-| `tools\memory.cmd -Show 30` | 看最近 30 条记忆 |
-| `tools\memory.cmd -Note "..."` | 加一条记忆；不预览不落盘，要加 `-Force` |
-| `tools\notes.cmd check` | 体积 vs 上限、开场预算、快照、机械 lint |
-| `tools\notes.cmd selftest` | 出 10 题 / 20 题，记账 |
+| `tools/notes find <词>` | 全库搜正文，`-Context N` 带上下文，`-Title` 只搜标题 |
+| `tools/notes index [-Full]` | 文件清单 / 标题索引 |
+| `tools/notes mem -Show 30` | 看最近 30 条记忆 |
+| `tools/notes mem -Note "..."` | 加一条记忆；先预览，确认后加 `-Force` |
+| `tools/notes check` | 体积 vs 上限、开场预算、快照、机械 lint |
+| `tools/notes selftest` | 出 10 题 / 20 题，记账 |
 
 ## 三、记忆写什么
 
@@ -51,6 +53,6 @@
 
 ## 四、体积维护
 
-- 跑 `tools\notes.cmd check`：每份文件按上限算占比，超过 80% 提示，超过 100% 报红。
+- 跑 `tools/notes check`：每份文件按上限算占比，超过 80% 提示，超过 100% 报红。
 - 开场要读的四份文件（`AGENTS` + `MEMORY` + `PERSONA` + `HANDOFF`）总预算 32,768 B。
-- 删之前先跑 `tools\snapshot.cmd` 留一份当天快照。
+- 删之前先跑 `tools/notes snapshot` 留一份当天快照。

@@ -1,6 +1,7 @@
-# selftest-gate —— 开场自测闸门（DSH 插件）
+# selftest-gate —— 开场自测闸门（DSH 插件，跨平台）
 
 会话开始时先完成 10 题自测；成绩没记下来之前，除读文件和跑自测外，其他工具都会被拒绝。
+Windows / macOS / Linux 行为一致，只认环境变量或 `config.json` 里的笔记根。
 
 ## 干什么
 
@@ -8,10 +9,10 @@
 2. `ctx.tools.guard`：
    - `read` / `grep` / `glob` 全放行
    - `edit` / `write` 只能在笔记根和工作区内使用（答错题要先改文件）
-   - `pwsh` 只认 `notes.cmd` / `notes.ps1` / `selftest.ps1` 的 `selftest`
+   - `pwsh` / `bash` / `sh` 只认 `notes`、`notes.cmd`、`yos.py`、`selftest.py` 的 `selftest` 调用
    - `todo_write` / `ask_user_question` 放行，其余拒绝并写明理由
    - `selftest -Record` 前数一遍本会话 1–10 的编号答案，缺了拒绝
-3. 在 `tools/result` 里检查 `_bak\selftest-state.json`：必须是 60 秒内生成、分数为 n/n，才解锁，同时写 `passes\<sessionId>.json`（记下当时四份文件的 hash）。
+3. 在 `tools/result` 里检查 `_bak/selftest-state.json`：必须是 60 秒内生成、分数为 n/n，才解锁，同时写 `passes/<sessionId>.json`（记下当时四份文件的 hash）。
 
 ## 为什么
 
@@ -19,18 +20,29 @@
 
 ## 配置
 
-路径优先级：环境变量 `YOS_NOTES` / `YOS_WORKSPACE` → 插件目录 `config.json` → 默认值。
+路径优先级：环境变量 `YOS_NOTES` / `YOS_WORKSPACE` → 插件目录 `config.json` → `~/notes`。
+`~` 会展开成当前用户主目录；Windows 与 macOS/Linux 用各自的路径写法即可。
 
 ```json
-{ "notesRoot": "C:\\notes", "workspace": "C:\\workspace" }
+{ "notesRoot": "~/notes", "workspace": "~/notes" }
 ```
 
-`notesRoot` 下要有：`AGENTS.md`、`MEMORY.md`、`PERSONA.md`、`HANDOFF.md`、`tools\selftest.ps1`。
+Windows 也可以写成 `"C:\\notes"`，或用环境变量：
+
+```powershell
+$env:YOS_NOTES = "C:\notes"; $env:YOS_WORKSPACE = "C:\workspace"
+```
+
+```sh
+export YOS_NOTES="$HOME/notes" YOS_WORKSPACE="$HOME/workspace"
+```
+
+`notesRoot` 下要有：`AGENTS.md`、`MEMORY.md`、`PERSONA.md`、`HANDOFF.md`，以及 `tools/yos.py`（或 `tools/notes`、`tools/notes.cmd`）。
 
 ## 安装
 
-1. 把本目录放到 DSH 的插件目录（或发布成 npm 包）。
-2. 脚本不存在时插件不生效（fail-open），先确认 `notesRoot\tools\selftest.ps1` 在。
+1. 把本目录放进 DSH 的插件目录（或发布成 npm 包）。
+2. 脚本不存在时插件不生效（fail-open），先确认 `notesRoot/tools/yos.py` 在。
 3. 重载插件，开一个新会话 → 应该看到拦截提示。
 
 ## 关掉
@@ -39,9 +51,9 @@
 
 ## 调试
 
-建一个空文件 `<笔记根>\_bak\selftest-gate.testmode` → 连子会话也拦，便于验收；验完删掉再重载。
+建一个空文件 `<笔记根>/_bak/selftest-gate.testmode` → 连子会话也拦，便于验收；验完删掉再重载。
 
-日志：`<笔记根>\_bak\selftest-gate.log`（armed / skip / deny / release / error）。
+日志：`<笔记根>/_bak/selftest-gate.log`（armed / skip / deny / release / error）。
 
 ## 边界
 

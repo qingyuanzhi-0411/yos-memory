@@ -1,0 +1,31 @@
+#!/usr/bin/env sh
+# YOS notes CLI 的 macOS / Linux 入口。
+# Windows 用同目录的 notes.cmd；两者参数完全一致。
+# 用法：~/notes/tools/notes <命令>，或 ./tools/notes <命令>。
+set -eu
+
+dir=$(dirname "$0")
+if [ ! -f "$dir/yos.py" ]; then
+  echo "[notes] 在 $dir 下找不到 yos.py；请用完整路径调用，例如 ~/notes/tools/notes" >&2
+  exit 127
+fi
+dir=$(cd "$dir" && pwd)
+
+# 依次尝试 python3 / python，并要求 3.8+
+PY=''
+if command -v python3 >/dev/null 2>&1; then
+  if python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)' >/dev/null 2>&1; then
+    PY=python3
+  fi
+fi
+if [ -z "$PY" ] && command -v python >/dev/null 2>&1; then
+  if python -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)' >/dev/null 2>&1; then
+    PY=python
+  fi
+fi
+if [ -z "$PY" ]; then
+  echo "[notes] 需要 Python 3.8+：请先安装 python3（macOS: brew install python3；Debian/Ubuntu: sudo apt install python3；Fedora: sudo dnf install python3）" >&2
+  exit 127
+fi
+
+exec "$PY" "$dir/yos.py" "$@"

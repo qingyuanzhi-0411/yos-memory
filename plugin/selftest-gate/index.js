@@ -1,5 +1,5 @@
 /**
- * selftest-gate —— 用工具守卫强制「开场先自测」
+ * selftest-gate —— 用工具守卫强制「开场先自测」（Windows / macOS / Linux 通用）
  *
  * 背景：把「先自测」写进系统提示只能提醒，挡不住模型跳过。这里改成在工具层拦截：
  * 分数没有记成满分之前，除读文件、跑自测、改笔记之外的调用全部返回拒绝理由。
@@ -12,21 +12,26 @@
  *   2. 注册 tools.guard
  *      - read / grep / glob 放行
  *      - edit / write 只能在笔记根与工作区（用于改错题）
- *      - pwsh 只放行 notes.cmd / notes.ps1 / selftest.ps1 的 selftest 调用
+ *      - pwsh / bash / sh 只放行 notes 或 yos.py 的 selftest 调用
  *      - todo_write / ask_user_question 放行
  *      - 其余返回 DENY
  *   3. tools/result
  *      - 捕获 selftest -Record；若记录文件在 60 秒内变成满分 n/n，则解除拦截并写下 pass
  *      - 解锁前核对对话里是否写了 1–10 的编号答案
  *
+ * 路径优先级：环境变量 YOS_NOTES / YOS_WORKSPACE → 插件目录的 config.json → ~/notes。
  * 它只能证明「分数被记下来了」，证明不了答案对不对。所有异常一律放行，避免把会话锁死。
  */
 import { createHash, randomUUID } from 'node:crypto'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
-import { dirname } from 'node:path'
+import { homedir } from 'node:os'
+import { basename, isAbsolute, join, resolve, sep } from 'node:path'
 
 export const name = 'selftest-gate'
 export const inject = ['tools']
+
+const WIN32 = process.platform === 'win32'
+const SHELL_TOOLS = new Set(['pwsh', 'bash', 'sh', 'zsh'])
 
 // 路径优先级：环境变量 → 插件目录的 config.json → 默认值
 function loadConfig() {
@@ -36,31 +41,41 @@ function loadConfig() {
     return {}
   }
 }
+
+function expandHome(value) {
+  if (typeof value !== 'string' || value.length === 0) return value
+  if (value === '~') return homedir()
+  if (value.startsWith('~/') || value.startsWith('~\\')) return join(homedir(), value.slice(2))
+  return value
+}
+
 const CFG = loadConfig()
-const NOTES = process.env.YOS_NOTES || CFG.notesRoot || 'C:\\notes'
-const WORKSPACE = process.env.YOS_WORKSPACE || CFG.workspace || NOTES
-const SCRIPT = NOTES + '\\tools\\selftest.ps1'
-const LOG = NOTES + '\\_bak\\selftest-gate.log'
-const STATE = NOTES + '\\_bak\\selftest-state.json'
-const PASS_DIR = NOTES + '\\_bak\\selftest-gate\\passes'
-const TEST_MARKER = NOTES + '\\_bak\\selftest-gate.testmode'
+const NOTES = resolve(expandHome(process.env.YOS_NOTES || CFG.notesRoot) || join(homedir(), 'notes'))
+const WORKSPACE = resolve(expandHome(process.env.YOS_WORKSPACE || CFG.workspace) || NOTES)
+const TOOLS = join(NOTES, 'tools')
+const SCRIPT_CANDIDATES = ['yos.py', 'notes', 'notes.cmd', 'selftest.ps1'].map((n) => join(TOOLS, n))
+const SCRIPT = SCRIPT_CANDIDATES.find((p) => existsSync(p)) || SCRIPT_CANDIDATES[0]
+const LOG = join(NOTES, '_bak', 'selftest-gate.log')
+const STATE = join(NOTES, '_bak', 'selftest-state.json')
+const PASS_DIR = join(NOTES, '_bak', 'selftest-gate', 'passes')
+const TEST_MARKER = join(NOTES, '_bak', 'selftest-gate.testmode')
 const READ_ROOTS = [NOTES, WORKSPACE]
 
 const DENY = '这一轮还没完成开场自测。先读 MEMORY.md、PERSONA.md、HANDOFF.md，再运行 '
-  + '`tools\\notes.cmd selftest` 取 10 道题，答完对照 SELFTEST.md 第 9 节的答案，'
-  + '然后执行 `notes.cmd selftest -Record 10/10`。必须是 10/10；9/10 不放行。'
+  + '`tools/notes selftest`（Windows 用 `tools\\notes.cmd selftest`）取 10 道题，答完对照 SELFTEST.md 第 9 节的答案，'
+  + '然后执行 `notes selftest -Record 10/10`。必须是 10/10；9/10 不放行。'
   + '在记分之前，只允许读文件和这条命令。'
 
 const NOTICE = '⚠ 还没完成开场自测（selftest-gate）。顺序是：读 MEMORY.md、PERSONA.md、HANDOFF.md → '
-  + '运行 `tools\\notes.cmd selftest` → 答 10 题 → 对照 SELFTEST.md 第 9 节答案 → '
-  + '`notes.cmd selftest -Record 10/10`。10/10 才放行，9/10 不算；在这之前其他工具都会被拒绝。'
+  + '运行 `tools/notes selftest`（Windows 用 `tools\\notes.cmd selftest`）→ 答 10 题 → 对照 SELFTEST.md 第 9 节答案 → '
+  + '`notes selftest -Record 10/10`。10/10 才放行，9/10 不算；在这之前其他工具都会被拒绝。'
 
 const ANSWERS_DENY = '自测还没答完：请把第 1 到第 10 题的答案逐条写在回复里（不要挤成一行），再执行 '
-  + '`notes.cmd selftest -Record 10/10`。只记分不答题不算完成。'
+  + '`notes selftest -Record 10/10`。只记分不答题不算完成。'
 
 function note(line) {
   try {
-    mkdirSync(dirname(LOG), { recursive: true })
+    mkdirSync(resolve(LOG, '..'), { recursive: true })
     appendFileSync(LOG, new Date().toISOString() + '\t' + line + '\n', 'utf8')
   } catch {
     // 日志写失败也照样拦截
@@ -75,32 +90,43 @@ function header(agent) {
   try { return (agent && agent.session && agent.session.header) || {} } catch { return {} }
 }
 
-/** 相对路径以工作区根为基准——工具执行时就在那个目录里。 */
-function absolute(p) {
-  if (typeof p !== 'string' || p.length === 0) return ''
-  return /^[a-zA-Z]:/.test(p) ? p : WORKSPACE + '\\' + p
+function normalize(p) {
+  const abs = resolve(p)
+  return WIN32 ? abs.toLowerCase() : abs
 }
 
+/** 路径是否落在 roots 里（含相等）；相对路径按工作区根解析。 */
 function underRoot(p, roots) {
-  const n = absolute(p).replace(/\//g, '\\').toLowerCase()
-  if (!n) return false
-  for (const r of roots) {
-    const root = r.toLowerCase()
-    if (n === root || n.indexOf(root + '\\') === 0) return true
+  if (typeof p !== 'string' || p.length === 0) return false
+  let abs
+  try {
+    abs = normalize(isAbsolute(p) ? p : join(WORKSPACE, p))
+  } catch {
+    return false
+  }
+  for (const root of roots) {
+    const r = normalize(root)
+    if (abs === r) return true
+    if (abs.startsWith(r + sep)) return true
   }
   return false
 }
 
-/** 必须是 notes.cmd / notes.ps1 / selftest.ps1 的调用，光带 selftest 字样不算。 */
+/** 必须是 notes / notes.cmd / yos.py / selftest.py 的调用，光带 selftest 字样不算。 */
 function isSelftestCommand(cmd) {
   if (typeof cmd !== 'string') return false
   if (!/selftest/i.test(cmd)) return false
-  return /notes\.cmd/i.test(cmd) || /notes\.ps1/i.test(cmd) || /selftest\.ps1/i.test(cmd)
+  return /notes(\.cmd|\.ps1)?\b/i.test(cmd)
+    || /yos\.py\b/i.test(cmd)
+    || /selftest\.(py|ps1)\b/i.test(cmd)
 }
 
 /** 10 题记分调用；排除 -Full，20 题不写 10 题那份状态。 */
 function isTenQuestionRecord(cmd) {
-  return typeof cmd === 'string' && /selftest/i.test(cmd) && /-record/i.test(cmd) && !/-full/i.test(cmd)
+  return typeof cmd === 'string'
+    && /selftest/i.test(cmd)
+    && /-{1,2}record/i.test(cmd)
+    && !/-{1,2}full/i.test(cmd)
 }
 
 /** 从回复正文收集 1–10 的编号；只看 assistant 的 text，不看 reasoning 和工具输出。 */
@@ -158,9 +184,9 @@ function answersSeen(agent, cutoff) {
  * 这样 `-Status -Record 10/10`、`-Full -Record 10/10` 之类的组合骗不过去。
  */
 function isRecordCall(exec) {
-  if (!exec || exec.name !== 'pwsh') return false
+  if (!exec || !SHELL_TOOLS.has(exec.name)) return false
   const cmd = exec.arguments && exec.arguments.command
-  if (!(typeof cmd === 'string' && /selftest/i.test(cmd) && /-record/i.test(cmd))) return false
+  if (!(typeof cmd === 'string' && /selftest/i.test(cmd) && /-{1,2}record/i.test(cmd))) return false
   try {
     if (!existsSync(STATE)) return false
     if (Date.now() - statSync(STATE).mtimeMs > 60000) return false
@@ -174,20 +200,21 @@ function isRecordCall(exec) {
 }
 
 /**
- * 开场要读的四份文件的指纹，和 selftest.ps1 的 Get-OpeningHash 保持一致：
+ * 开场要读的四份文件的指纹，和 selftest 的 Get-OpeningHash 保持一致：
  * AGENTS + MEMORY + PERSONA + HANDOFF（HANDOFF 先去掉状态行），取 SHA256 前 12 位。
  * 插件每次现算，不读 state——state 只在记分那一刻更新。
  */
 export function openingHash() {
   try {
-    const files = ['AGENTS.md', 'MEMORY.md', 'PERSONA.md', 'HANDOFF.md'].map((n) => NOTES + '\\' + n)
+    const files = ['AGENTS.md', 'MEMORY.md', 'PERSONA.md', 'HANDOFF.md'].map((n) => join(NOTES, n))
     const hash = createHash('sha256')
     for (const file of files) {
       let buf = readFileSync(file)
-      if (file.endsWith('HANDOFF.md')) {
-        const text = buf.toString('utf8').replace(/^\uFEFF/, '')
-        const kept = text.split(/\r?\n/)
-          .filter((line) => !/^- \*\*(审计|核验|工具|回归)\*\*：/.test(line))
+      if (basename(file) === 'HANDOFF.md') {
+        const text = buf.toString('utf8').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
+        const lines = text.split('\n')
+        if (lines.length && lines[lines.length - 1] === '') lines.pop()
+        const kept = lines.filter((line) => !/^- \*\*(审计|核验|工具|回归)\*\*：/.test(line))
         buf = Buffer.from(kept.join('\n'), 'utf8')
       }
       hash.update(buf)
@@ -200,7 +227,7 @@ export function openingHash() {
 
 function passFile(agent) {
   const id = agentId(agent).replace(/[^a-zA-Z0-9._-]/g, '_')
-  return PASS_DIR + '\\' + id + '.json'
+  return join(PASS_DIR, id + '.json')
 }
 
 /** pass 里的指纹和当前一致，说明文件没动过，恢复会话可以直接放行。 */
@@ -246,9 +273,7 @@ function isOurWorkspace(agent) {
     if (typeof c === 'string') cwd = c
   } catch { return false }
   if (!cwd) return false
-  const n = cwd.replace(/\//g, '\\').replace(/\\+$/, '').toLowerCase()
-  const root = WORKSPACE.toLowerCase()
-  return n === root || n.indexOf(root + '\\') === 0
+  return underRoot(cwd, [WORKSPACE])
 }
 
 /**
@@ -275,7 +300,7 @@ function allowed(exec) {
   if (tool === 'edit' || tool === 'write') {
     return underRoot(args.file_path || args.path, READ_ROOTS)
   }
-  if (tool === 'pwsh') {
+  if (SHELL_TOOLS.has(tool)) {
     return isSelftestCommand(args.command)
   }
   if (tool === 'todo_write' || tool === 'ask_user_question') {
@@ -333,7 +358,7 @@ export function apply(ctx) {
       agent.ctx.tools.guard((exec) => {
         try {
           if (!state.pending) return undefined
-          if (exec.name === 'pwsh' && isTenQuestionRecord(exec.arguments && exec.arguments.command)) {
+          if (SHELL_TOOLS.has(exec.name) && isTenQuestionRecord(exec.arguments && exec.arguments.command)) {
             const seen = answersSeen(agent, state.cutoff)
             if (seen && seen.size < 10) {
               note('deny-answers ' + agentId(agent) + ' seen=' + seen.size + ' ' + tag)

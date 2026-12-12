@@ -3,6 +3,8 @@ _bak/
 *.log
 *.tmp
 check-docs-result.txt
+__pycache__/
+*.pyc
 
 # 别把凭据提交上来
 *.credentials

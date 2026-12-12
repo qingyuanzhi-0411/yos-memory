@@ -1,0 +1,67 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  template:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Unix — copy template and run commands
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -e
+          tmp="$RUNNER_TEMP/yos"
+          rm -rf "$tmp"
+          cp -R notes "$tmp"
+          chmod +x "$tmp/tools/notes"
+          python3 -m py_compile "$tmp/tools/yos.py"
+          bash -n "$tmp/tools/notes"
+          sh -n "$tmp/tools/notes"
+          if command -v shellcheck >/dev/null 2>&1; then shellcheck -S error "$tmp/tools/notes"; fi
+          "$tmp/tools/notes" lint
+          "$tmp/tools/notes" check -NoSnapshot
+          "$tmp/tools/notes" selftest -Status
+          "$tmp/tools/notes" selftest -Record 10/10
+          "$tmp/tools/notes" selftest -Status
+          test -f "$tmp/_bak/selftest-state.json"
+
+      - name: Windows — copy template and run commands
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tmp = Join-Path $env:RUNNER_TEMP 'yos'
+          if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
+          Copy-Item -Recurse notes $tmp
+          python -m py_compile "$tmp\tools\yos.py"
+          & "$tmp\tools\notes.cmd" lint
+          if ($LASTEXITCODE -ne 0) { throw "lint failed" }
+          & "$tmp\tools\notes.cmd" check -NoSnapshot
+          if ($LASTEXITCODE -ne 0) { throw "check failed" }
+          & "$tmp\tools\notes.cmd" selftest -Status
+          & "$tmp\tools\notes.cmd" selftest -Record 10/10
+          if ($LASTEXITCODE -ne 0) { throw "selftest record failed" }
+          & "$tmp\tools\notes.cmd" selftest -Status
+          if (-not (Test-Path "$tmp\_bak\selftest-state.json")) { throw "state missing" }
+
+      - name: Privacy scan
+        if: runner.os != 'Windows'
+        run: python3 scripts/privacy_scan.py --root .
+
+      - name: Privacy scan (Windows)
+        if: runner.os == 'Windows'
+        run: py -3 scripts/privacy_scan.py --root .

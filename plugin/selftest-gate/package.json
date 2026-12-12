@@ -1,6 +1,6 @@
 {
   "name": "dsh-selftest-gate",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "会话开场未记下自测成绩之前，拦截除读文件和跑自测外的工具调用。",
@@ -9,7 +9,7 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "cordis.patch.yml", "locale/*.json", "README.md", "icon.svg"],
+  "files": ["index.js", "cordis.patch.yml", "config.example.json", "locale/*.json", "README.md", "icon.svg"],
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" }
   }

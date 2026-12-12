@@ -1,17 +1,17 @@
 # 上传到 GitHub
 
 > 三条路：网页上传（最省事）、命令行 git（推荐，能持续更新）、SSH（不想每次登录）。
-> 下面命令以 Windows PowerShell 为准；仓库名示例 `yos-memory`。
+> git 命令三端通用（PowerShell / bash / zsh 一样）；只有平台专属操作单独标注。仓库名示例 `yos-memory`。
 
 ## 〇、先决条件
 
 - 一个 GitHub 账号（邮箱验证过）。
 - 方案 A 不需要装任何东西；方案 B 需要 Git。
-- 本机没装 Git 也能用便携版：解压后把 `<解压目录>\PortableGit\cmd` 加进 PATH，或直接用全路径 `<解压目录>\cmd\git.exe`。
+- Windows 上没装 Git 也能用便携版：解压后把 `<解压目录>\PortableGit\cmd` 加进 PATH，或直接用全路径 `<解压目录>\cmd\git.exe`。macOS 用 `xcode-select --install` 或 `brew install git`；Linux 用包管理器装 `git`。
 
 检查：
 
-```powershell
+```sh
 git --version
 git config --global user.name
 git config --global user.email
@@ -19,7 +19,7 @@ git config --global user.email
 
 没配就先配（名字和邮箱会写进每个 commit，**别用真名如果不想公开**）：
 
-```powershell
+```sh
 git config --global user.name "your-github-name"
 git config --global user.email "you@example.com"
 ```
@@ -38,7 +38,7 @@ git config --global user.email "you@example.com"
 
 ### 1. 在仓库目录初始化
 
-```powershell
+```sh
 cd <仓库目录>
 git init -b main
 git add .
@@ -52,7 +52,7 @@ git commit -m "init: YOS memory system template"
 
 ### 3. 关联远程并推送
 
-```powershell
+```sh
 git remote add origin https://github.com/<你的用户名>/yos-memory.git
 git push -u origin main
 ```
@@ -69,14 +69,16 @@ git push -u origin main
 4. 生成后复制 `github_pat_...` / `ghp_...`，**只显示一次**。
 5. push 时用户名填 GitHub 用户名，密码粘贴 token。
 
-```powershell
+```sh
 # 可选：先把 token 存进凭据管理器，避免每次输入
-git config --global credential.helper manager
+git config --global credential.helper manager     # Windows
+git config --global credential.helper osxkeychain # macOS
+# Linux 用 libsecret 或 store，按发行版装
 ```
 
 ### 4. 之后更新
 
-```powershell
+```sh
 git add .
 git commit -m "docs: 补充自测说明"
 git push
@@ -84,14 +86,14 @@ git push
 
 ## 三、方案 C：SSH（不想每次走浏览器）
 
-```powershell
+```sh
 ssh-keygen -t ed25519 -C "you@example.com"     # 一路回车，默认路径
-Get-Content $env:USERPROFILE\.ssh\id_ed25519.pub
+cat ~/.ssh/id_ed25519.pub        # Windows: type %USERPROFILE%\.ssh\id_ed25519.pub
 ```
 
 把输出的公钥贴到 GitHub → Settings → SSH and GPG keys → New SSH key。
 
-```powershell
+```sh
 ssh -T git@github.com                          # 看到 "Hi <user>!" 就成了
 git remote set-url origin git@github.com:<你的用户名>/yos-memory.git
 git push -u origin main
@@ -101,7 +103,7 @@ git push -u origin main
 
 现象：`Failed to connect to github.com port 443`、`Recv failure`、push 卡住。
 
-```powershell
+```sh
 # 走本地代理（端口改成你软件里的，Clash 常见 7890）
 git config --global http.proxy  http://127.0.0.1:7890
 git config --global https.proxy http://127.0.0.1:7890
@@ -127,8 +129,8 @@ git config --global --unset https.proxy
 
 ## 六、推送前的最后三步
 
-```powershell
-scripts\privacy-scan.ps1 -Root .     # 机器扫：身份证/手机号/邮箱/token/私钥
+```sh
+python3 scripts/privacy_scan.py --root .   # 机器扫；Windows: py -3 scripts\privacy_scan.py --root .
 git status --short                   # 人看：有没有不该进的文件
 git diff --cached --stat             # 看体积，别把 _bak 或大文件带进去
 ```
@@ -137,7 +139,7 @@ git diff --cached --stat             # 看体积，别把 _bak 或大文件带�
 
 ## 七、建完仓库再做的几件事
 
-- 加一句项目简介（About → Description）和 topics：`ai` `memory` `context-engineering` `powershell`。
+- 加一句项目简介（About → Description）和 topics：`ai` `memory` `context-engineering` `cross-platform`。
 - README 首屏放一张截图或一段 ASCII 结构图，比长文有效。
 - 选一个 license（本仓库是 MIT）。
 - 如果是私有仓库又想让人看：Settings → 最下面 Danger Zone → Change visibility。
