@@ -1,6 +1,6 @@
 # 05 Windows 踩坑清单
 
-> **本页只讲 Windows。** 三端通用的安装与命令见 [09-三端命令对照](09-三端命令对照.md)；macOS/Linux 不需要处理 BOM 与 `.cmd` 编码这些问题。
+> **本页只讲 Windows。** 三端通用的安装与命令见 [09-三端命令](09-三端命令.md)；macOS/Linux 不需要处理 BOM 与 `.cmd` 编码这些问题。
 
 
 在 Windows 上写脚本、定位运行时、读会话日志，反复踩的就是下面八类坑。每条给症状、原因、能直接复制的修法。
@@ -35,8 +35,8 @@ if ($errs -and $errs.Count) { $errs | % { '{0}: {1}' -f $_.Extent.StartLineNumbe
 
 ## 三、`.cmd` 里写中文
 
-**症状**：cmd 窗口中文乱码；第一行多出乱码字符，报"不是内部或外部命令"；`goto` 标签匹配不上。
-**原因**：`.cmd` 由 cmd.exe 按 OEM 代码页（简中 936）解析，不用 UTF-8；带 BOM 更糟，BOM 会被当成第一条命令的一部分。
+**症状**：cmd 窗口中文乱码；第一行多出乱码字符、cmd 把首行当命令名 → 提示命令不存在；`goto` 标签也匹配不上。
+**原因**：`.cmd` 由 cmd 按系统传统代码页（简中 936）解析，不走 UTF-8；带 BOM 更糟，BOM 会被当成第一条命令的一部分。
 **修法**：`.cmd` 只留 ASCII，中文由 `.ps1` 输出；`.ps1` 开头设 `[Console]::OutputEncoding = [Text.Encoding]::UTF8`，只管本进程。
 
 ```text
