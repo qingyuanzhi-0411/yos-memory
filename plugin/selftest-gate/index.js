@@ -183,9 +183,15 @@ function answersSeen(agent, cutoff) {
  *   - score 必须是 n/n 且 n > 0（不写死 10）
  * 这样 `-Status -Record 10/10`、`-Full -Record 10/10` 之类的组合骗不过去。
  */
+function commandText(exec) {
+  if (!exec || !exec.arguments) return ''
+  if (typeof exec.arguments.command === 'string') return exec.arguments.command
+  try { return JSON.stringify(exec.arguments) } catch { return '' }
+}
+
 function isRecordCall(exec) {
-  if (!exec || !SHELL_TOOLS.has(exec.name)) return false
-  const cmd = exec.arguments && exec.arguments.command
+  if (!exec || (!SHELL_TOOLS.has(exec.name) && exec.name !== 'run_code')) return false
+  const cmd = commandText(exec)
   if (!(typeof cmd === 'string' && /selftest/i.test(cmd) && /-{1,2}record/i.test(cmd))) return false
   try {
     if (!existsSync(STATE)) return false
@@ -303,6 +309,12 @@ function allowed(exec) {
   if (SHELL_TOOLS.has(tool)) {
     return isSelftestCommand(args.command)
   }
+  // PTC：模型只能直接调 run_code，read/pwsh 都在它生成的程序里。
+  // 逐工具白名单看不到内层调用，硬拦会把“读笔记 + 跑自测”一起卡死。
+  // 这里放行传输层；原生工具会话仍按上面的白名单拦。
+  if (tool === 'run_code') {
+    return true
+  }
   if (tool === 'todo_write' || tool === 'ask_user_question') {
     return true
   }
@@ -347,7 +359,7 @@ export function apply(ctx) {
             if (seen && seen.size >= 10) {
               state.pending = false
               writePass(agent)
-              note('release ' + agentId(agent) + '\t' + String(exec.arguments.command).slice(0, 200))
+              note('release ' + agentId(agent) + '\t' + commandText(exec).slice(0, 200))
             } else {
               note('release-skip answers=' + (seen ? seen.size : 'na') + ' ' + tag)
             }
@@ -358,7 +370,7 @@ export function apply(ctx) {
       agent.ctx.tools.guard((exec) => {
         try {
           if (!state.pending) return undefined
-          if (SHELL_TOOLS.has(exec.name) && isTenQuestionRecord(exec.arguments && exec.arguments.command)) {
+          if ((SHELL_TOOLS.has(exec.name) || exec.name === 'run_code') && isTenQuestionRecord(commandText(exec))) {
             const seen = answersSeen(agent, state.cutoff)
             if (seen && seen.size < 10) {
               note('deny-answers ' + agentId(agent) + ' seen=' + seen.size + ' ' + tag)

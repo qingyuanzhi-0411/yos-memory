@@ -55,6 +55,12 @@ export YOS_NOTES="$HOME/notes" YOS_WORKSPACE="$HOME/workspace"
 
 日志：`<笔记根>/_bak/selftest-gate.log`（armed / skip / deny / release / error）。
 
+## PTC（run_code）例外
+
+PTC 会话（Programmatic Tool Calling）里，模型只能直接调 `run_code`，`read` / `pwsh` 都写在它生成的程序里。逐工具守卫看不到内层调用；硬拦会把“读笔记 + 跑自测”一起拒绝，形成死锁。
+
+所以 `run_code` 作为传输层放行；原生工具会话（`pwsh` / `bash` / `sh`）仍按白名单拦。PTC 下闸门退化为提示，想强制 10/10 请用原生工具预设。`selftest -Record` 走 `run_code` 也能识别并写 pass。
+
 ## 边界
 
 - 它只能确认「状态文件刚刚写了满分」，**验不了答案本身对不对**；这是流程闸，不是防作弊。
