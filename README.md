@@ -6,8 +6,7 @@
 ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
 ![Author](https://img.shields.io/badge/Author-Vocational%20Student-orange)
 
-> **AI 的脑子每天重置，那就给它一本手账。**
-> 不用向量库、不用 API——四层 Markdown + 开场自测，让它记住昨天。
+> **让 AI，记住你的昨天。**
 
 > **v1.0.0** · 2026-12-12 · 三端正式版（Windows / macOS / Linux）
 
