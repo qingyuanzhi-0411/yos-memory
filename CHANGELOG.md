@@ -1,5 +1,11 @@
 # 更新日志
 
+## v1.0.1 — 2026-12-12（文档更新）
+
+- `docs/04`：审计第 8 项扩到「笔记区外的辅助件」，并要求改名后的引用跟磁盘实际名字一致
+- `docs/04`：新增 §七「结论的样本被污染」——多个变量同时变时，先做单变量复验再落规则
+- `docs/02`：补「DSH 升级后闸门不生效」的排查（插件 peer 版本范围 → 装放宽范围的新版）
+
 ## v1.0.0 — 2026-12-12
 
 首个三端正式版。
@@ -7,7 +13,7 @@
 - **三端核心**：`notes/tools/yos.py`（Python 3.8+，仅标准库）+ Windows `notes.cmd` / macOS·Linux `notes` 两个薄入口
 - **命令**：find / index / mem / check / lint / selftest / snapshot / help
 - **记忆模板**：四层 Markdown（AGENTS / MEMORY / PERSONA / HANDOFF）+ WORKSPACE、SELFTEST、领域文件示例
-- **开场自测**：10 题 + 20 题回归，成绩写 `_bak/selftest-state.json`
+- **开场自测**：先答 10 题（另有长版本回归，20 题），成绩写 `_bak/selftest-state.json`
 - **闸门插件**：`plugin/selftest-gate`，路径可配置，同时支持 pwsh / bash / sh
 - **发布前检查**：`scripts/privacy_scan.py`，扫证件号 / 手机号 / 邮箱 / token / 私钥
 - **文档**：01–09（含三端命令对照），README 三端快速开始

@@ -38,7 +38,7 @@ YOS 的做法很土：把记忆写成 Markdown，按四层分开；每份文件�
 | 闸门工具 | `pwsh` | `bash` / `sh` | `bash` / `sh` |
 
 命令里的 `tools/notes`：Windows 换成 `tools\notes.cmd`，参数完全一样。
-详细对照见 [docs/09-三端命令对照.md](docs/09-三端命令对照.md)。
+详细对照见 [docs/09-三端命令.md](docs/09-三端命令.md)。
 
 ## 目录结构
 
@@ -121,25 +121,25 @@ notes snapshot [-Force]                             整目录快照（保留 30 
 
 | 文档 | 内容 |
 |---|---|
-| [01-四层记忆模型](docs/01-四层记忆模型.md) | 四份文件各管什么、怎么分工 |
-| [02-开场自测与闸门](docs/02-开场自测与闸门.md) | 10 题从哪来、闸门怎么挂 |
-| [03-文档体检与体积预算](docs/03-文档体检与体积预算.md) | 上限、开场预算、快照、lint |
-| [04-事实对账与内容审计](docs/04-事实对账与内容审计.md) | 易变事实怎么对账、10 项审计 |
+| [01-四层记忆模型](docs/01-四层记忆.md) | 四份文件各管什么、怎么分工 |
+| [02-开场自测与闸门](docs/02-开场闸门.md) | 10 题从哪来、闸门怎么挂 |
+| [03-文档体检与体积预算](docs/03-文档体检.md) | 上限、开场预算、快照、lint |
+| [04-事实对账与内容审计](docs/04-内容审计.md) | 易变事实怎么对账、10 项审计 |
 | [05-Windows踩坑清单](docs/05-Windows踩坑清单.md) | BOM、PS 5.1、.cmd 编码、多帧 zstd |
 | [06-从零搭一套](docs/06-从零搭一套.md) | 六步安装（三端） |
-| [07-隐私与脱敏清单](docs/07-隐私与脱敏清单.md) | 发布前查什么 |
+| [07-隐私与脱敏清单](docs/07-隐私脱敏.md) | 发布前查什么 |
 | [08-上传到GitHub](docs/08-上传到GitHub.md) | 网页 / git / SSH 三条路 |
-| [09-三端命令对照](docs/09-三端命令对照.md) | Windows / macOS / Linux 速查 |
+| [09-三端命令](docs/09-三端命令.md) | Windows / macOS / Linux 速查 |
 
 ## 闸门插件
 
 `plugin/selftest-gate` 是 DSH 插件：没记下 10/10 之前，除读文件、跑自测、改笔记外的工具调用都会被拒。
-路径用 `YOS_NOTES` / `YOS_WORKSPACE` 或插件目录的 `config.json` 指定，三端通用；细节见 [plugin/selftest-gate/README.md](plugin/selftest-gate/README.md) 和 [docs/02](docs/02-开场自测与闸门.md)。
+路径用 `YOS_NOTES` / `YOS_WORKSPACE` 或插件目录的 `config.json` 指定，三端通用；细节见 [plugin/selftest-gate/README.md](plugin/selftest-gate/README.md) 和 [docs/02](docs/02-开场闸门.md)。
 
 ## 隐私
 
 这个仓库里的笔记**全部是模板和示例**，不含真实个人数据：没有真名、账号、聊天记录、家庭信息或凭据。
-发布前用 `python3 scripts/privacy_scan.py --root .` 扫一遍（Windows：`py -3 scripts\privacy_scan.py --root .`），再过一遍 [07-隐私与脱敏清单](docs/07-隐私与脱敏清单.md)。
+发布前用 `python3 scripts/privacy_scan.py --root .` 扫一遍（Windows：`py -3 scripts\privacy_scan.py --root .`），再过一遍 [07-隐私与脱敏清单](docs/07-隐私脱敏.md)。
 
 ## 关于作者
 
