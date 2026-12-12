@@ -6,12 +6,15 @@
 ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
 ![Author](https://img.shields.io/badge/Author-Vocational%20Student-orange)
 
-> **让 AI，记住你的昨天。**
+> **AI 的脑子每天重置，那就给它一本手账。**
+> 不用向量库、不用 API——四层 Markdown + 开场自测，让它记住昨天。
 
 > **v1.0.0** · 2026-12-12 · 三端正式版（Windows / macOS / Linux）
 
 一套纯文本、跨会话的记忆系统，给 AI 编程助手用：四层 Markdown 笔记 + 开场自测 + 文档体检 + 可选的工具闸门。
 不调用模型、不花 token；只依赖 Python 3 标准库，Windows、macOS、Linux 跑同一份核心。
+
+![YOS 终端演示：notes selftest 与 notes check](docs/assets/demo-selftest.png)
 
 ## 它解决什么
 
