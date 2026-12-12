@@ -1,5 +1,7 @@
 # YOS · Yesterday-OS
 
+[![ci](https://github.com/qingyuanzhi-0411/yos-memory/actions/workflows/ci.yml/badge.svg)](https://github.com/qingyuanzhi-0411/yos-memory/actions/workflows/ci.yml)
+
 > **让 AI，记住你的昨天。**
 
 一套纯文本、跨会话的记忆系统，给 AI 编程助手用：四层 Markdown 笔记 + 开场自测 + 文档体检 + 可选的工具闸门。
