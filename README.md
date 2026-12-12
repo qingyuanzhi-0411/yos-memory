@@ -1,6 +1,10 @@
 # YOS · Yesterday-OS
 
 [![ci](https://github.com/qingyuanzhi-0411/yos-memory/actions/workflows/ci.yml/badge.svg)](https://github.com/qingyuanzhi-0411/yos-memory/actions/workflows/ci.yml)
+![CI](https://img.shields.io/badge/CI-passing-brightgreen)
+![python](https://img.shields.io/badge/python-3.8%2B-blue)
+![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
+![Author](https://img.shields.io/badge/Author-Vocational%20Student-orange)
 
 > **让 AI，记住你的昨天。**
 
@@ -134,6 +138,12 @@ notes snapshot [-Force]                             整目录快照（保留 30 
 
 这个仓库里的笔记**全部是模板和示例**，不含真实个人数据：没有真名、账号、聊天记录、家庭信息或凭据。
 发布前用 `python3 scripts/privacy_scan.py --root .` 扫一遍（Windows：`py -3 scripts\privacy_scan.py --root .`），再过一遍 [07-隐私与脱敏清单](docs/07-隐私与脱敏清单.md)。
+
+## 关于作者
+
+中职学生，不会编程。这套系统是我用自然语言和 AI 一起迭代出来的——所以文档尽量写成非程序员也能照着做的样子。
+
+但“能跑”不靠感觉：三端 CI、开场自测、发布前隐私扫描都在跑。不会写代码，也能维护一套属于自己的记忆系统。
 
 ## 许可
 
