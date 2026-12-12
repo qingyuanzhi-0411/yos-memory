@@ -135,7 +135,8 @@ notes snapshot [-Force]                             整目录快照（保留 30 
 
 ## 许可
 
-MIT。
+- **代码**（`notes/tools/`、`plugin/`、`scripts/`、`.github/`）：**MIT**，见 [LICENSE](LICENSE)。
+- **文档与笔记模板**（`docs/`、`notes/*.md`、`README.md`）：**CC BY 4.0**，见 [LICENSE-docs.txt](LICENSE-docs.txt)；转载或改编请署名 “YOS contributors” 并链接本仓库。
 
 ---
 

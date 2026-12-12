@@ -141,7 +141,7 @@ git diff --cached --stat             # 看体积，别把 _bak 或大文件带�
 
 - 加一句项目简介（About → Description）和 topics：`ai` `memory` `context-engineering` `cross-platform`。
 - README 首屏放一张截图或一段 ASCII 结构图，比长文有效。
-- 选一个 license（本仓库是 MIT）。
+- 选一个 license（本仓库：代码 MIT、文档 CC BY 4.0，见根目录 `LICENSE` / `LICENSE-docs.txt`）。
 - 如果是私有仓库又想让人看：Settings → 最下面 Danger Zone → Change visibility。
 
 ## 参考
