@@ -4,6 +4,8 @@
 
 > **让 AI，记住你的昨天。**
 
+> **v1.0.0** · 2026-12-12 · 三端正式版（Windows / macOS / Linux）
+
 一套纯文本、跨会话的记忆系统，给 AI 编程助手用：四层 Markdown 笔记 + 开场自测 + 文档体检 + 可选的工具闸门。
 不调用模型、不花 token；只依赖 Python 3 标准库，Windows、macOS、Linux 跑同一份核心。
 
