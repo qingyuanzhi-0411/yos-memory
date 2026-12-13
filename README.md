@@ -8,7 +8,7 @@
 
 > **让 AI，记住你的昨天。**
 
-> **v1.0.0** · 2026-12-12 · 三端正式版（Windows / macOS / Linux）
+> **v1.0.1** · 2026-12-12 · 三端正式版（Windows / macOS / Linux）
 
 一套纯文本、跨会话的记忆系统，给 AI 编程助手用：四层 Markdown 笔记 + 开场自测 + 文档体检 + 可选的工具闸门。
 不调用模型、不花 token；只依赖 Python 3 标准库，Windows、macOS、Linux 跑同一份核心。
@@ -25,6 +25,10 @@ YOS 的做法很土：把记忆写成 Markdown，按四层分开；每份文件�
 - **开场自测**：10 道题，从 `SELFTEST.md` 出，答完记账；闸门插件可以在工具层强制。
 - **文档体检**：单份上限、开场总预算、断链、未来日期、每日快照。
 - **发布前隐私扫描**：`scripts/privacy_scan.py`，扫身份证/手机号/邮箱/token/私钥。
+
+![YOS 笔记清单与记忆条目：notes index 与 mem -Show](docs/assets/demo-index-mem.png)
+
+*真实输出：模板 `notes/` 跑 `notes index` 与 `mem -Show 3`；条目为虚构示例。*
 
 ## 三端支持
 
