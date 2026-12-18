@@ -14,7 +14,7 @@
   notes check [-NoSnapshot]                           体积体检，随后跑 lint
   notes lint [-Max N]                                 断链 / 缺脚本 / 未来日期
   notes selftest [-Full] [-Record N/10] [-Status]     出题 / 记分 / 看状态
-  notes snapshot [-Force]                             整目录快照（保留 30 天）
+  notes snapshot [-Force]                             整目录快照（保留 14 天）
 
 只依赖 Python 3.8+ 标准库；不调用模型，不产生 token 费用。
 """
@@ -494,7 +494,7 @@ def cmd_snapshot(args):
     today = date.today()
     today_name = today.strftime('%Y-%m-%d')
     dst = snap_root / today_name
-    limit = today - timedelta(days=30)
+    limit = today - timedelta(days=14)
     pruned = 0
     if snap_root.exists():
         for d in snap_root.iterdir():
@@ -589,7 +589,7 @@ HELP = """笔记库命令（Windows / macOS / Linux 通用）
   notes check [-NoSnapshot]                           体积体检，随后跑 lint
   notes lint [-Max N]                                 只跑静态检查
   notes selftest [-Full] [-Record N/10] [-Status]     出题 / 记分 / 看状态
-  notes snapshot [-Force]                             整目录快照（保留 30 天）
+  notes snapshot [-Force]                             整目录快照（保留 14 天）
 
 Windows 用 tools\\notes.cmd，macOS/Linux 用 tools/notes；两者参数相同。
 """
