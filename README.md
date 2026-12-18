@@ -116,7 +116,7 @@ notes mem -Note "..." [-Tag 环境] [-Force]          预览 / 写入记忆
 notes check [-NoSnapshot]                           体积体检，随后跑 lint
 notes lint [-Max N]                                 断链 / 缺脚本 / 未来日期
 notes selftest [-Full] [-Record N/10] [-Status]     出题 / 记分 / 看状态
-notes snapshot [-Force]                             整目录快照（保留 30 天）
+notes snapshot [-Force]                             整目录快照（保留 14 天）
 ```
 
 不需要模型，也不产生 token 费用。
