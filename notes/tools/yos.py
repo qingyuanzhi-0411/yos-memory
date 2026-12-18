@@ -313,11 +313,11 @@ def cmd_check(args):
                 shutil.copy2(path, dst_bak)
                 backed_up += 1
         except OSError as exc:
-            print('  [!] 版本轮替失败：%s (%s)' % (path.name, exc))
+            print('  [!] 版本备份失败：%s (%s)' % (path.name, exc))
     if backed_up:
-        print('  版本轮替：今天新备份 %d 份 → _bak/' % backed_up)
+        print('  版本轮替：新增 %d 份备份' % backed_up)
     else:
-        print('  版本轮替：今天该备份的都已在 _bak/')
+        print('  版本轮替：无新增备份')
     if not args.no_snapshot:
         out = cmd_snapshot(argparse.Namespace(force=False))
         for line in out:
