@@ -257,6 +257,8 @@ def cmd_check(args):
     files = md_files()
     over = near = 0
     total = 0
+    today_name = date.today().strftime('%Y-%m-%d')
+    to_backup = []
     print('==== 体积体检 %s ====' % now_text())
     print('')
     print('  %-22s %9s %9s %6s  %s' % ('文件', '大小', '上限', '占比', '状态'))
@@ -277,6 +279,8 @@ def cmd_check(args):
             state = 'OK'
             act = ''
         mark = ('  <- ' + act) if state != 'OK' else ''
+        if state in ('超线', '接近'):
+            to_backup.append(path)
         print('  %-22s %8d B %8d B %5d%%  %s%s' % (path.name, size, cap, pct, state, mark))
     boot = 0
     missing = []
@@ -300,6 +304,20 @@ def cmd_check(args):
         days = (date.today() - date.fromtimestamp(oldest.stat().st_mtime)).days
         print('  最久没改：%s（%d 天前）——结论可能过时，用前先验。' % (oldest.name, days))
     print('  合计：%d 份 / %.1f KB' % (len(files), kb(total)))
+    backed_up = 0
+    for path in to_backup:
+        try:
+            BAK.mkdir(parents=True, exist_ok=True)
+            dst_bak = BAK / ('%s_%s' % (today_name, path.name))
+            if not dst_bak.exists():
+                shutil.copy2(path, dst_bak)
+                backed_up += 1
+        except OSError as exc:
+            print('  [!] 版本轮替失败：%s (%s)' % (path.name, exc))
+    if backed_up:
+        print('  版本轮替：今天新备份 %d 份 → _bak/' % backed_up)
+    else:
+        print('  版本轮替：今天该备份的都已在 _bak/')
     if not args.no_snapshot:
         out = cmd_snapshot(argparse.Namespace(force=False))
         for line in out:
@@ -507,11 +525,31 @@ def cmd_snapshot(args):
             if dt < limit:
                 shutil.rmtree(d, ignore_errors=True)
                 pruned += 1
+    ver_pruned = 0
+    if BAK.exists():
+        for f in BAK.iterdir():
+            if not f.is_file():
+                continue
+            m = re.match(r'^(\d{4}-\d{2}-\d{2})_', f.name)
+            if not m:
+                continue
+            try:
+                dt = datetime.strptime(m.group(1), '%Y-%m-%d').date()
+            except ValueError:
+                continue
+            if dt < limit:
+                try:
+                    f.unlink()
+                    ver_pruned += 1
+                except OSError:
+                    pass
     if dst.exists() and not args.force:
         count = sum(1 for _ in dst.rglob('*') if _.is_file())
         lines.append('今日快照已存在（%d 个文件），跳过' % count)
         if pruned:
             lines.append('清理：移除 %d 份过期快照' % pruned)
+        if ver_pruned:
+            lines.append('清理：移除 %d 份过期版本备份' % ver_pruned)
         return lines
     dst.mkdir(parents=True, exist_ok=True)
     for f in ROOT.glob('*.md'):
@@ -530,6 +568,8 @@ def cmd_snapshot(args):
                  % (len(copied), format(total, ','), today_name))
     if pruned:
         lines.append('清理：移除 %d 份过期快照' % pruned)
+    if ver_pruned:
+        lines.append('清理：移除 %d 份过期版本备份' % ver_pruned)
     return lines
 
 

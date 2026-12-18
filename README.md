@@ -60,7 +60,7 @@ yos-memory/
 │  │  ├─ yos.py              核心：find / index / mem / check / lint / selftest / snapshot
 │  │  ├─ notes.cmd           Windows 入口
 │  │  └─ notes               macOS / Linux 入口
-│  └─ _bak/                  成绩、日志、快照（不进 git）
+│  └─ _bak/                  成绩、日志、快照、版本备份（不进 git）
 ├─ plugin/selftest-gate/     可选：没记满分就挡工具的 DSH 插件
 ├─ scripts/privacy_scan.py   推送前扫隐私/凭据
 ├─ docs/                     01–09 设计说明与操作手册
