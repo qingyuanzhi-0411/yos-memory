@@ -1,7 +1,6 @@
 # YOS · Yesterday-OS
 
 [![ci](https://github.com/qingyuanzhi-0411/yos-memory/actions/workflows/ci.yml/badge.svg)](https://github.com/qingyuanzhi-0411/yos-memory/actions/workflows/ci.yml)
-![CI](https://img.shields.io/badge/CI-passing-brightgreen)
 ![python](https://img.shields.io/badge/python-3.8%2B-blue)
 ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
 ![Author](https://img.shields.io/badge/Author-Vocational%20Student-orange)
