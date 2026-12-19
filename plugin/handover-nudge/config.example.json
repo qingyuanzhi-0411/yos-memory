@@ -1,0 +1,8 @@
+{
+  "workspace": "~/workspace",
+  "document": "HANDOFF.md",
+  "logFile": "",
+  "writeTools": ["write", "edit", "apply_patch"],
+  "includeDomainDocCheck": true,
+  "reminder": ""
+}

@@ -60,7 +60,11 @@ yos-memory/
 │  │  ├─ notes.cmd           Windows 入口
 │  │  └─ notes               macOS / Linux 入口
 │  └─ _bak/                  成绩、日志、快照、版本备份（不进 git）
-├─ plugin/selftest-gate/     可选：没记满分就挡工具的 DSH 插件
+├─ plugin/                   可选 DSH 插件
+│  ├─ selftest-gate/         没记满分就挡工具
+│  ├─ handover-nudge/        写完文件后提醒检查交接文档
+│  ├─ correction-catcher/    用户纠正时提醒先记一行
+│  └─ yos-presets/           两套 agent preset 示例
 ├─ scripts/privacy_scan.py   推送前扫隐私/凭据
 ├─ docs/                     01–09 设计说明与操作手册
 ├─ README.md / LICENSE / .gitignore
@@ -134,10 +138,18 @@ notes snapshot [-Force]                             整目录快照（保留 14 
 | [08-上传到GitHub](docs/08-上传到GitHub.md) | 网页 / git / SSH 三条路 |
 | [09-三端命令](docs/09-三端命令.md) | Windows / macOS / Linux 速查 |
 
-## 闸门插件
+## 插件
 
-`plugin/selftest-gate` 是 DSH 插件：没记下 10/10 之前，除读文件、跑自测、改笔记外的工具调用都会被拒。
-路径用 `YOS_NOTES` / `YOS_WORKSPACE` 或插件目录的 `config.json` 指定，三端通用；细节见 [plugin/selftest-gate/README.md](plugin/selftest-gate/README.md) 和 [docs/02](docs/02-开场闸门.md)。
+`plugin/` 里有四个可选的 DSH 插件，各有自己的 README。列表和配置见 [plugin/README.md](plugin/README.md)。
+
+- **`plugin/selftest-gate`**：没记下 10/10 之前，除读文件、跑自测、改笔记外的工具调用都会被拒。
+  路径用 `YOS_NOTES` / `YOS_WORKSPACE` 或插件目录的 `config.json` 指定，三端通用；细节见
+  [plugin/selftest-gate/README.md](plugin/selftest-gate/README.md) 和 [docs/02](docs/02-开场闸门.md)。
+- **`plugin/handover-nudge`**：成功写文件后，在回合收尾时提醒一次检查交接文档与可复用的领域文档。
+  `workspace` 可留空用于所有会话，日志默认关；可独立用于任何项目。
+- **`plugin/correction-catcher`**：用户纠正你时，下一步插一条「先记一行」的提醒。
+  日志默认关（会记用户原话，开了要注意隐私）；可独立用于任何项目。
+- **`plugin/yos-presets`**：两套 agent preset 示例（账房 / 陪聊），是 YOS 模板的**示例**，需按自己的文件名与口吻改。
 
 ## 隐私
 

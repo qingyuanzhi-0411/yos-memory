@@ -15,6 +15,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Plugin tests — handover-nudge
+        run: node plugin/handover-nudge/test.mjs
+
+      - name: Plugin tests — correction-catcher
+        run: node plugin/correction-catcher/test.mjs
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'

@@ -2,6 +2,11 @@
 
 ## 未发布
 
+- 新增 `plugin/handover-nudge`：成功写文件后，在回合收尾时提醒一次检查交接文档与可复用的领域文档；只提醒不写盘，带配置与测试
+- 新增 `plugin/correction-catcher`：用户纠正时下一步插一条「先记一行」提醒；可选本地日志（默认关），带配置与测试
+- 新增 `plugin/yos-presets`：两套 agent preset 示例（账房 / 陪聊）；提示词和文件名是占位，不算通用市场插件
+- README 的插件段补全；`plugin/README.md` 汇总四个插件的用途与配置
+- CI 的三端矩阵增加两个独立插件的 Node 测试
 - 每日快照保留期 30 → 14 天（README / docs/03 / notes/tools/yos.py）
 - 补上 `notes check` 的版本轮替：超线 / 接近上限的 md 每天复制到 `_bak/<YYYY-MM-DD>_<文件名>`；`notes snapshot` 清理 14 天前的 `_bak/<日期>_*.md` 版本备份（原文档写了“体检自带版本轮替”，代码此前没实现）
 - `docs/04`：第 5 项补「对外分发包有改动时，当周实际跑一次安装/还原」，补上「只核 hash」抓不到的安装层问题

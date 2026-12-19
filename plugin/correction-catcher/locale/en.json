@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Correction catcher",
+    "description": "When the user corrects the agent, inserts a reminder in the next step to record the correction first; optionally appends the quoted words to a local log.",
+    "detail": "README.md"
+  }
+}
