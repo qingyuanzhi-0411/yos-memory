@@ -57,9 +57,11 @@ const SCRIPT_CANDIDATES = ['yos.py', 'notes', 'notes.cmd', 'selftest.ps1'].map((
 const SCRIPT = SCRIPT_CANDIDATES.find((p) => existsSync(p)) || SCRIPT_CANDIDATES[0]
 const LOG = join(NOTES, '_bak', 'selftest-gate.log')
 const STATE = join(NOTES, '_bak', 'selftest-state.json')
+const STATE_FULL = join(NOTES, '_bak', 'selftest-full-state.json')
 const PASS_DIR = join(NOTES, '_bak', 'selftest-gate', 'passes')
 const TEST_MARKER = join(NOTES, '_bak', 'selftest-gate.testmode')
 const READ_ROOTS = [NOTES, WORKSPACE]
+const PROTECTED_FILES = [STATE, STATE_FULL, ...SCRIPT_CANDIDATES]
 
 const DENY = '这一轮还没完成开场自测。先读 MEMORY.md、PERSONA.md、HANDOFF.md，再运行 '
   + '`tools/notes selftest`（Windows 用 `tools\\notes.cmd selftest`）取 10 道题，答完对照 SELFTEST.md 第 9 节的答案，'
@@ -112,21 +114,174 @@ function underRoot(p, roots) {
   return false
 }
 
-/** 必须是 notes / notes.cmd / yos.py / selftest.py 的调用，光带 selftest 字样不算。 */
-function isSelftestCommand(cmd) {
-  if (typeof cmd !== 'string') return false
-  if (!/selftest/i.test(cmd)) return false
-  return /notes(\.cmd|\.ps1)?\b/i.test(cmd)
-    || /yos\.py\b/i.test(cmd)
-    || /selftest\.(py|ps1)\b/i.test(cmd)
+const NOTES_WRAPPERS = new Set(['notes', 'notes.cmd', 'notes.ps1'])
+const SELFTEST_SCRIPTS = new Set(['selftest.py', 'selftest.ps1'])
+const PYTHON_FLAGS = /^-(?:3(?:\.\d+)?|B|E|I|O|OO|q|s|S|u|v)$/i
+
+function baseName(token) {
+  return String(token).replace(/\\/g, '/').split('/').pop().toLowerCase()
 }
 
-/** 10 题记分调用；排除 -Full，20 题不写 10 题那份状态。 */
+function hasFlag(args, name) {
+  return args.some((arg) => new RegExp('^-{1,2}' + name + '(?:=|$)', 'i').test(arg))
+}
+
+function parsedSelftest(args, kind) {
+  return { kind, args, record: hasFlag(args, 'record'), full: hasFlag(args, 'full') }
+}
+
+/**
+ * 严格解析一条原生命令：只接受带引号的单条简单命令，且入口必须是真实的 selftest 包装器。
+ * 管道、连接、重定向、换行、子表达式、-c/-m/-Command 等一律拒绝；Python/PowerShell 入口只认
+ * 白名单参数 + 目标脚本。返回 null 表示不是自测命令。这不是完整 shell 语法器，而是只放行
+ * 能证明是单条自测调用的安全子集；带 shell 操作符的命令宁可不放行。
+ */
+export function parseSelftestCommand(cmd) {
+  if (typeof cmd !== 'string') return null
+  let text = cmd.trim()
+  if (!text || text.length > 4000) return null
+  // PowerShell 常见写法：& "C:\...\notes.cmd" selftest。只允许开头一个调用运算符。
+  if (text[0] === '&') {
+    if (!/^\s+/.test(text.slice(1))) return null
+    text = text.slice(1).trimStart()
+  }
+  if (!text || /[`$\r\n\0]/.test(text)) return null
+  const tokens = []
+  let cur = ''
+  let quote = ''
+  let has = false
+  for (const ch of text) {
+    if (quote) {
+      if (ch === quote) quote = ''
+      else cur += ch
+      continue
+    }
+    if (ch === "'" || ch === '"') {
+      quote = ch
+      has = true
+    } else if (/\s/.test(ch)) {
+      if (has) {
+        tokens.push(cur)
+        cur = ''
+        has = false
+      }
+    } else if (';|&<>(){}'.includes(ch)) {
+      return null
+    } else {
+      cur += ch
+      has = true
+    }
+  }
+  if (quote) return null
+  if (has) tokens.push(cur)
+  if (tokens.length === 0) return null
+
+  const exe = baseName(tokens[0])
+  const args = tokens.slice(1)
+  if (NOTES_WRAPPERS.has(exe)) {
+    if (args[0]?.toLowerCase() !== 'selftest') return null
+    return parsedSelftest(args.slice(1), 'notes')
+  }
+  if (SELFTEST_SCRIPTS.has(exe)) return parsedSelftest(args, 'selftest')
+
+  // python [-B ...] tools/yos.py selftest ...；拒绝 -c/-m 等执行任意代码/模块的入口。
+  if (/^python(?:\d+(?:\.\d+)*)?(?:\.exe)?$/i.test(exe) || /^pyw?(?:\.exe)?$/i.test(exe)) {
+    let i = 0
+    while (i < args.length && args[i].startsWith('-')) {
+      if (!PYTHON_FLAGS.test(args[i])) return null
+      i += 1
+    }
+    if (i >= args.length) return null
+    const script = baseName(args[i])
+    const rest = args.slice(i + 1)
+    if (script === 'yos.py') {
+      if (rest[0]?.toLowerCase() !== 'selftest') return null
+      return parsedSelftest(rest.slice(1), 'notes')
+    }
+    if (script === 'selftest.py') return parsedSelftest(rest, 'selftest')
+    return null
+  }
+
+  // powershell -NoProfile -ExecutionPolicy Bypass -File tools\notes.ps1 selftest ...（仅 -File 脚本）
+  if (/^(?:powershell|pwsh)(?:\.exe)?$/i.test(exe)) {
+    let i = 0
+    let fileIndex = -1
+    while (i < args.length) {
+      const low = args[i].toLowerCase()
+      if (low === '-file') {
+        fileIndex = i + 1
+        break
+      }
+      if (['-noprofile', '-nologo', '-noninteractive', '-nop'].includes(low)) {
+        i += 1
+        continue
+      }
+      if (low === '-executionpolicy' || low === '-ep') {
+        if (i + 1 >= args.length || !/^(bypass|remotesigned|unrestricted)$/i.test(args[i + 1])) return null
+        i += 2
+        continue
+      }
+      const policy = /^-(?:executionpolicy|ep)=(.+)$/i.exec(args[i])
+      if (policy) {
+        if (!/^(bypass|remotesigned|unrestricted)$/i.test(policy[1])) return null
+        i += 1
+        continue
+      }
+      return null
+    }
+    if (fileIndex < 0 || fileIndex >= args.length) return null
+    const script = baseName(args[fileIndex])
+    const rest = args.slice(fileIndex + 1)
+    if (script === 'notes.ps1') {
+      if (rest[0]?.toLowerCase() !== 'selftest') return null
+      return parsedSelftest(rest.slice(1), 'notes')
+    }
+    if (script === 'selftest.ps1') return parsedSelftest(rest, 'selftest')
+    return null
+  }
+  return null
+}
+
+/** 只认解析后的真实 selftest 调用；光带 selftest 字样或参数不算。 */
+function isSelftestCommand(cmd) {
+  return parseSelftestCommand(cmd) !== null
+}
+
+/** 10 题记分调用：严格解析，只有 record 且不带 full 才成立。 */
 function isTenQuestionRecord(cmd) {
-  return typeof cmd === 'string'
-    && /selftest/i.test(cmd)
-    && /-{1,2}record/i.test(cmd)
-    && !/-{1,2}full/i.test(cmd)
+  const parsed = parseSelftestCommand(cmd)
+  return Boolean(parsed && parsed.record && !parsed.full)
+}
+
+/** PTC 的 run_code 是文档承认的传输层例外，只能对它的代码文本作宽松的记账线索识别。 */
+function isRunCodeRecordText(text, tenOnly) {
+  return typeof text === 'string'
+    && /selftest/i.test(text)
+    && /-record/i.test(text)
+    && (!tenOnly || !/-full/i.test(text))
+}
+
+function isTenQuestionRecordExec(exec) {
+  const cmd = commandText(exec)
+  if (exec.name === 'run_code') return isRunCodeRecordText(cmd, true)
+  return SHELL_TOOLS.has(exec.name) && isTenQuestionRecord(cmd)
+}
+
+/** 普通 write/edit 不得改状态、pass 或自测入口脚本；这是针对工具面绕过的加固。 */
+function canonicalPath(p) {
+  try {
+    return normalize(isAbsolute(p) ? p : join(WORKSPACE, p))
+  } catch {
+    return ''
+  }
+}
+
+export function isProtectedPath(p) {
+  const n = canonicalPath(p)
+  if (!n) return false
+  if (PROTECTED_FILES.some((file) => n === canonicalPath(file))) return true
+  const passRoot = canonicalPath(PASS_DIR)
+  return Boolean(passRoot) && (n === passRoot || n.startsWith(passRoot + sep))
 }
 
 /** 从回复正文收集 1–10 的编号；只看 assistant 的 text，不看 reasoning 和工具输出。 */
@@ -192,7 +347,12 @@ function commandText(exec) {
 function isRecordCall(exec) {
   if (!exec || (!SHELL_TOOLS.has(exec.name) && exec.name !== 'run_code')) return false
   const cmd = commandText(exec)
-  if (!(typeof cmd === 'string' && /selftest/i.test(cmd) && /-{1,2}record/i.test(cmd))) return false
+  if (exec.name === 'run_code') {
+    // run_code 本身始终放行（PTC 下只是提示层）；保留原有记账线索识别。
+    if (!isRunCodeRecordText(cmd, false)) return false
+  } else if (!isTenQuestionRecord(cmd)) {
+    return false
+  }
   try {
     if (!existsSync(STATE)) return false
     if (Date.now() - statSync(STATE).mtimeMs > 60000) return false
@@ -304,7 +464,9 @@ function allowed(exec) {
   }
   // 改文件算「改错题」，不算开工；但只能改笔记根和工作区里的
   if (tool === 'edit' || tool === 'write') {
-    return underRoot(args.file_path || args.path, READ_ROOTS)
+    const target = args.file_path || args.path
+    // 威胁模型：挡普通 write/edit 改状态和自测入口；run_code 内部执行任意代码不在此闸范围。
+    return underRoot(target, READ_ROOTS) && !isProtectedPath(target)
   }
   if (SHELL_TOOLS.has(tool)) {
     return isSelftestCommand(args.command)
@@ -370,7 +532,7 @@ export function apply(ctx) {
       agent.ctx.tools.guard((exec) => {
         try {
           if (!state.pending) return undefined
-          if ((SHELL_TOOLS.has(exec.name) || exec.name === 'run_code') && isTenQuestionRecord(commandText(exec))) {
+          if (isTenQuestionRecordExec(exec)) {
             const seen = answersSeen(agent, state.cutoff)
             if (seen && seen.size < 10) {
               note('deny-answers ' + agentId(agent) + ' seen=' + seen.size + ' ' + tag)
