@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="YOS modes">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#1f6feb"/>
+  <path d="M18 20h20a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H26l-8 7v-7h0a4 4 0 0 1-4-4V24a4 4 0 0 1 4-4z" fill="#ffffff"/>
+  <rect x="20" y="26" width="16" height="3" rx="1.5" fill="#1f6feb"/>
+  <rect x="20" y="32" width="10" height="3" rx="1.5" fill="#1f6feb"/>
+  <circle cx="47" cy="44" r="7" fill="#bfd7ff"/>
+</svg>

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Handover nudge",
+    "description": "After a successful file edit, reminds the agent once before the turn closes to check the handover notes and reusable domain-doc candidates. Reminds only; writes nothing.",
+    "detail": "README.md"
+  }
+}

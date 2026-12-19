@@ -1,0 +1,16 @@
+{
+  "name": "dsh-yos-presets",
+  "version": "1.0.2",
+  "private": true,
+  "type": "module",
+  "description": "YOS 模板的 agent preset 示例：账房（核对/验收/收尾）与陪聊（同工具，更软口吻）。",
+  "license": "MIT",
+  "exports": {
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": ["cordis.patch.yml", "locale/*.json", "README.md", "icon.svg"],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" }
+  }
+}
