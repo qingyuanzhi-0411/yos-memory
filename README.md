@@ -145,7 +145,7 @@ notes snapshot [-Force]                             整目录快照（保留 14 
 - **`plugin/selftest-gate`**：没记下 10/10 之前，除读文件、跑自测、改笔记外的工具调用都会被拒。
   路径用 `YOS_NOTES` / `YOS_WORKSPACE` 或插件目录的 `config.json` 指定，三端通用；细节见
   [plugin/selftest-gate/README.md](plugin/selftest-gate/README.md) 和 [docs/02](docs/02-开场闸门.md)。
-- **`plugin/handover-nudge`**：成功写文件后，在回合收尾时提醒一次检查交接文档与可复用的领域文档。
+- **`plugin/handover-nudge`**：成功写文件后，在回合收尾时提醒一次检查交接文档、可复用的领域文档，以及项目的收尾自检与全部脚本/插件审计。
   `workspace` 可留空用于所有会话，日志默认关；可独立用于任何项目。
 - **`plugin/correction-catcher`**：用户纠正你时，下一步插一条「先记一行」的提醒。
   日志默认关（会记用户原话，开了要注意隐私）；可独立用于任何项目。

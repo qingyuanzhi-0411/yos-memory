@@ -1,8 +1,8 @@
 {
   "name": "dsh-handover-nudge",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
-  "description": "写完文件后，在回合收尾时提醒一次检查交接文档；只提醒，不写盘。",
+  "description": "写完文件后，在回合收尾时提醒一次检查交接文档、收尾自检与全部脚本/插件；只提醒，不写盘。",
   "license": "MIT",
   "repository": {
     "type": "git",

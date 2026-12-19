@@ -47,6 +47,8 @@ function stopping(a, turn = 1) {
   assert.equal(a.steered[0].source.kind, 'handover-nudge')
   assert.match(a.steered[0].content[0].text, /HANDOFF\.md/)
   assert.match(a.steered[0].content[0].text, /领域文档/)
+  assert.match(a.steered[0].content[0].text, /收尾自检/)
+  assert.match(a.steered[0].content[0].text, /脚本资产/)
 
   // Same turn cannot steer again.
   h('agent/turn-stopping', stopping(a))
@@ -89,6 +91,8 @@ function stopping(a, turn = 1) {
   h('agent/turn-stopping', stopping(a))
   assert.equal(a.steered.length, 1)
   assert.ok(!a.steered[0].content[0].text.includes('另立 <领域>.md'))
+  assert.match(a.steered[0].content[0].text, /收尾自检/)
+  assert.match(a.steered[0].content[0].text, /脚本资产/)
 
   const h2 = harness({ workspace: '', reminder: 'Update {{document}} now.' })
   const b = agent({ id: 'test-custom', cwd: OTHER })
