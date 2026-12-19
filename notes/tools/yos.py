@@ -205,6 +205,9 @@ def cmd_mem(args):
         if not store.exists():
             print('记忆文件不存在：%s' % store)
             return 0
+        if args.show < 0:
+            print('-Show 不能为负数：%s' % args.show)
+            return 2
         entries = [ln for ln in read_lines(store) if re.match(r'^- \*\*\d{4}-\d{2}-\d{2}', ln)]
         if not entries:
             print('还没有任何条目。')
@@ -212,16 +215,14 @@ def cmd_mem(args):
         take = min(args.show, len(entries))
         print('共 %d 条，下面是最后 %d 条：' % (len(entries), take))
         print('')
-        for entry in entries[-take:]:
+        listed = entries[-take:] if take > 0 else []
+        for entry in listed:
             print(entry)
         return 0
     note = args.note.strip()
     if not note:
         print('没有提供内容。示例：notes mem -Note "..."')
         return 1
-    if not store.exists():
-        write_text(store, MEMORY_HEADER)
-        print('已生成记忆文件：%s' % store)
     stamp = now_text()
     body = note.replace('\r\n', '\n').replace('\r', '\n').split('\n')
     body = '\n  '.join(body)
@@ -232,6 +233,14 @@ def cmd_mem(args):
         print('')
         print('确认没问题后，加 -Force 再执行一次。')
         return 0
+    if not store.exists():
+        try:
+            store.parent.mkdir(parents=True, exist_ok=True)
+            write_text(store, MEMORY_HEADER)
+        except OSError as exc:
+            print('无法创建记忆文件：%s（%s）' % (store, exc))
+            return 1
+        print('已生成记忆文件：%s' % store)
     append_text(store, entry + '\n')
     print('已写入 -> %s' % store)
     print('  ' + entry)
@@ -328,8 +337,8 @@ def cmd_check(args):
     else:
         print('  结论：%d 项超线、%d 项接近，先处理超线的。' % (over, near))
     print('')
-    cmd_lint(argparse.Namespace(max=40))
-    return 0
+    lint_issues = cmd_lint(argparse.Namespace(max=40))
+    return 1 if lint_issues else 0
 
 
 # ---------------------------------------------------------------- lint
