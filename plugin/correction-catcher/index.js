@@ -20,16 +20,16 @@ export const inject = ['systemPrompt']
 const SOURCE_KIND = 'correction-catcher'
 
 const DEFAULT_REMINDER = '⚠ 系统提示：用户这句话可能在纠正你。先在回复里写「记：…」并记到项目里，再继续回答。'
-const DEFAULT_SYSTEM_PROMPT = '用户纠正你时（“不对 / 不是 / 我说的是 / 记错了”），先在回复里写「记：…」并落盘，再继续回答。'
+const DEFAULT_SYSTEM_PROMPT = '用户纠正你时，先写一行「记：…」并落盘，再继续回答。'
 
 // 保守匹配：宁可漏，不可误伤普通提问。先剥引用符号再匹配。
 const ANYWHERE = [
-  /记错了/,
-  /我说的是/,
-  /不是这个意思/,
-  /不是这样/,
-  /你搞错了/,
   /你错了/,
+  /你搞错了/,
+  /不是这样/,
+  /不是这个意思/,
+  /我说的是/,
+  /记错了/,
 ]
 const LINE_START = [
   /^不对$/,

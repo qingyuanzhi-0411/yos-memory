@@ -8,8 +8,7 @@
 
 在 `agent/pre-step` 检查本轮 claimed 的用户消息（只认 `source.kind=user`，不会把自己的 notice 当成用户；忽略引用符号 `>` 和句首空白）：
 
-- 任意位置：`记错了`、`我说的是`、`不是这个意思`、`不是这样`、`你搞错了`、`你错了`
-- 行首：`不对`、`不是`（后接标点/空格）
+- 完整词表看 `index.js` 的 `ANYWHERE` / `LINE_START`；例如 `记错了` (wrong recall)、`你搞错了` (you got it wrong)、`不是这样` (not like that)，以及行首的 `不对` / `不是`。
 - 也可通过 `extraPatterns` 增加自己的匹配（不区分大小写的普通文本）。
 
 命中就在该用户消息后插一条 `source.kind=correction-catcher` 的提醒；如果本轮已经插过就跳过。
@@ -24,7 +23,7 @@
   "workspace": "~/workspace",
   "logFile": "",
   "reminder": "",
-  "systemPrompt": "用户纠正你时（“不对 / 不是 / 我说的是 / 记错了”），先在回复里写「记：…」并落盘，再继续回答。",
+  "systemPrompt": "用户纠正你时，先写一行「记：…」并落盘，再继续回答。",
   "maxChars": 400,
   "extraPatterns": [],
   "includeDefaultPatterns": true

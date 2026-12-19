@@ -2,7 +2,7 @@
   "workspace": "~/workspace",
   "logFile": "",
   "reminder": "",
-  "systemPrompt": "用户纠正你时（“不对 / 不是 / 我说的是 / 记错了”），先在回复里写「记：…」并落盘，再继续回答。",
+  "systemPrompt": "用户纠正你时，先写一行「记：…」并落盘，再继续回答。",
   "maxChars": 400,
   "extraPatterns": [],
   "includeDefaultPatterns": true
