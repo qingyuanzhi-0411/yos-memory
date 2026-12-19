@@ -7,7 +7,7 @@
 | 子目录 | 包名 | 做什么 | 面向 |
 |---|---|---|---|
 | [`selftest-gate`](selftest-gate/) | `dsh-selftest-gate` | 没记下满分自测之前，除读文件/跑自测外，工具调用会被拒 | YOS 模板 / 可以改配置用 |
-| [`handover-nudge`](handover-nudge/) | `dsh-handover-nudge` | 成功写文件后，在回合收尾时提醒一次检查交接文档与领域文档候选 | 可独立使用 |
+| [`handover-nudge`](handover-nudge/) | `dsh-handover-nudge` | 成功写文件后，在回合收尾时提醒一次检查交接文档、领域文档候选、项目收尾自检与全部脚本/插件审计 | 可独立使用 |
 | [`correction-catcher`](correction-catcher/) | `dsh-correction-catcher` | 用户纠正你时，下一步插一条「先记一行」的提醒；可选本地日志 | 可独立使用 |
 | [`yos-presets`](yos-presets/) | `dsh-yos-presets` | 两套 agent preset 示例：账房（核对/验收/收尾）与陪聊（同工具、更软口吻） | YOS 模板的**示例** |
 

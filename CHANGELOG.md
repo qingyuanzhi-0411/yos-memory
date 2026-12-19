@@ -2,6 +2,7 @@
 
 ## 未发布
 
+- `plugin/handover-nudge` 1.0.1：默认收尾提醒加入“按项目收尾自检清单逐项过”和“全部脚本与插件（不只插件）审计”；保留 `includeDomainDocCheck` 开关并补测试
 - 新增 `plugin/handover-nudge`：成功写文件后，在回合收尾时提醒一次检查交接文档与可复用的领域文档；只提醒不写盘，带配置与测试
 - 新增 `plugin/correction-catcher`：用户纠正时下一步插一条「先记一行」提醒；可选本地日志（默认关），带配置与测试
 - 新增 `plugin/yos-presets`：两套 agent preset 示例（账房 / 陪聊）；提示词和文件名是占位，不算通用市场插件
