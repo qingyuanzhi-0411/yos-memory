@@ -49,6 +49,11 @@ function stopping(a, turn = 1) {
   assert.match(a.steered[0].content[0].text, /领域文档/)
   assert.match(a.steered[0].content[0].text, /收尾自检/)
   assert.match(a.steered[0].content[0].text, /脚本资产/)
+  assert.match(a.steered[0].content[0].text, /八问/)
+  assert.doesNotMatch(a.steered[0].content[0].text, /七问/)
+  assert.match(a.steered[0].content[0].text, /通用做法/)
+  assert.match(a.steered[0].content[0].text, /真实主流程/)
+  assert.match(a.steered[0].content[0].text, /哪些还没跑/)
 
   // Same turn cannot steer again.
   h('agent/turn-stopping', stopping(a))
@@ -93,6 +98,8 @@ function stopping(a, turn = 1) {
   assert.ok(!a.steered[0].content[0].text.includes('另立 <领域>.md'))
   assert.match(a.steered[0].content[0].text, /收尾自检/)
   assert.match(a.steered[0].content[0].text, /脚本资产/)
+  assert.match(a.steered[0].content[0].text, /八问/)
+  assert.match(a.steered[0].content[0].text, /通用做法/)
 
   const h2 = harness({ workspace: '', reminder: 'Update {{document}} now.' })
   const b = agent({ id: 'test-custom', cwd: OTHER })
