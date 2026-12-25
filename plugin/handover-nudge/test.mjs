@@ -57,6 +57,8 @@ function stopping(a, turn = 1) {
   assert.match(a.steered[0].content[0].text, /已有插件是否仍兼容/)
   assert.match(a.steered[0].content[0].text, /重新加载/)
   assert.match(a.steered[0].content[0].text, /不能因为本轮没改插件就跳过/)
+  assert.match(a.steered[0].content[0].text, /自定义 agent preset 或模式/)
+  assert.match(a.steered[0].content[0].text, /某一行显示已加载或启用，不代表整条预设可用/)
 
   // Same turn cannot steer again.
   h('agent/turn-stopping', stopping(a))
