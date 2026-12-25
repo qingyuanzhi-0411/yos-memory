@@ -49,8 +49,8 @@ function stopping(a, turn = 1) {
   assert.match(a.steered[0].content[0].text, /领域文档/)
   assert.match(a.steered[0].content[0].text, /收尾自检/)
   assert.match(a.steered[0].content[0].text, /脚本资产/)
-  assert.match(a.steered[0].content[0].text, /九问/)
-  assert.doesNotMatch(a.steered[0].content[0].text, /八问/)
+  assert.match(a.steered[0].content[0].text, /十问/)
+  assert.doesNotMatch(a.steered[0].content[0].text, /九问/)
   assert.match(a.steered[0].content[0].text, /通用做法/)
   assert.match(a.steered[0].content[0].text, /真实主流程/)
   assert.match(a.steered[0].content[0].text, /哪些还没跑/)
@@ -59,6 +59,10 @@ function stopping(a, turn = 1) {
   assert.match(a.steered[0].content[0].text, /不能因为本轮没改插件就跳过/)
   assert.match(a.steered[0].content[0].text, /自定义 agent preset 或模式/)
   assert.match(a.steered[0].content[0].text, /某一行显示已加载或启用，不代表整条预设可用/)
+  assert.match(a.steered[0].content[0].text, /另外维护共同记忆或关系记忆/)
+  assert.match(a.steered[0].content[0].text, /一起跨过的坎/)
+  assert.match(a.steered[0].content[0].text, /经同意再落笔/)
+  assert.match(a.steered[0].content[0].text, /否则直说没有候选/)
 
   // Same turn cannot steer again.
   h('agent/turn-stopping', stopping(a))
@@ -103,9 +107,10 @@ function stopping(a, turn = 1) {
   assert.ok(!a.steered[0].content[0].text.includes('另立 <领域>.md'))
   assert.match(a.steered[0].content[0].text, /收尾自检/)
   assert.match(a.steered[0].content[0].text, /脚本资产/)
-  assert.match(a.steered[0].content[0].text, /九问/)
+  assert.match(a.steered[0].content[0].text, /十问/)
   assert.match(a.steered[0].content[0].text, /通用做法/)
   assert.match(a.steered[0].content[0].text, /已有插件是否仍兼容/)
+  assert.match(a.steered[0].content[0].text, /另外维护共同记忆或关系记忆/)
 
   const h2 = harness({ workspace: '', reminder: 'Update {{document}} now.' })
   const b = agent({ id: 'test-custom', cwd: OTHER })
