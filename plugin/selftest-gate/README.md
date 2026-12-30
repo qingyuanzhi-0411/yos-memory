@@ -1,7 +1,7 @@
 # selftest-gate —— 开场自测闸门（DSH 插件，跨平台）
 
 会话开始时先完成 10 题自测；成绩没记下来之前，除读文件和跑自测外，其他工具都会被拒绝。
-Windows / macOS / Linux 行为一致，只认环境变量或 `config.json` 里的笔记根。
+Windows / macOS / Linux 行为一致：笔记根来自环境变量、`config.json`，或插件放在 `<DSH 根>/tools/dsh-plugins/<插件>` 时由物理位置推出。
 
 ## 干什么
 
@@ -20,7 +20,8 @@ Windows / macOS / Linux 行为一致，只认环境变量或 `config.json` 里�
 
 ## 配置
 
-路径优先级：环境变量 `YOS_NOTES` / `YOS_WORKSPACE` → 插件目录 `config.json` → `~/notes`。
+路径优先级：环境变量 `YOS_NOTES` / `YOS_WORKSPACE` → 插件目录 `config.json` → `YOS_ROOT` 或插件物理位置（`<DSH 根>/tools/dsh-plugins/<插件>`，经 junction 加载也会解析到真实位置）推出的根 → `~/notes`。
+只设 `YOS_ROOT` 时，默认取 `<根>/notes` 与 `<根>/workspace`。
 `~` 会展开成当前用户主目录；Windows 与 macOS/Linux 用各自的路径写法即可。
 
 ```json
@@ -31,6 +32,8 @@ Windows 也可以写成 `"C:\\notes"`，或用环境变量：
 
 ```powershell
 $env:YOS_NOTES = "C:\notes"; $env:YOS_WORKSPACE = "C:\workspace"
+# 或只指定安装根，笔记/工作区按标准子目录推导：
+$env:YOS_ROOT = "D:\DSH"
 ```
 
 ```sh

@@ -1,10 +1,23 @@
 import assert from 'node:assert/strict'
-import { join } from 'node:path'
-import { apply } from './index.js'
+import { dirname, join, resolve } from 'node:path'
+import { tmpdir } from 'node:os'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { apply, resolvePluginRoot } from './index.js'
 
 const WORKSPACE = process.cwd()
 const OTHER = join(WORKSPACE, 'not-this-workspace')
+const HERE = dirname(fileURLToPath(import.meta.url))
 const base = { workspace: WORKSPACE, document: 'HANDOFF.md', includeDomainDocCheck: true }
+
+// Root inference from physical install layout; explicit YOS_ROOT wins; repo copy stays neutral.
+{
+  const synthetic = join(tmpdir(), 'hn-portable-root')
+  const installedUrl = pathToFileURL(join(synthetic, 'tools', 'dsh-plugins', 'handover-nudge', 'index.js')).href
+  assert.equal(resolvePluginRoot({ pluginUrl: installedUrl, env: {} }), resolve(synthetic))
+  assert.equal(resolvePluginRoot({ pluginUrl: installedUrl, env: { YOS_ROOT: OTHER } }), resolve(OTHER))
+  const repoUrl = pathToFileURL(join(HERE, 'index.js')).href
+  assert.equal(resolvePluginRoot({ pluginUrl: repoUrl, env: {} }), '')
+}
 
 function harness(optionConfig = base) {
   const listeners = new Map()

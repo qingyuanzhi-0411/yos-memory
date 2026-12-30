@@ -12,12 +12,15 @@
  * 第一次写文件之后的那个回合末。
  *
  * 可选日志（config.json 的 logFile）：只记事件，不记对话正文。
+ * 放在 <DSH 根>/tools/dsh-plugins/<插件> 时，相对 workspace / logFile 以该根为基准
+ * （兼容 junction）；也可用 YOS_ROOT 显式指定根。绝对路径不受影响。
  */
 
 import { randomUUID } from 'node:crypto'
-import { appendFileSync, mkdirSync, readFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, readFileSync, realpathSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 export const name = 'handover-nudge'
 
@@ -55,6 +58,17 @@ function expandHome(value) {
   return value
 }
 
+export function resolvePluginRoot({ pluginUrl = import.meta.url, env = process.env } = {}) {
+  let pluginDir = ''
+  try { pluginDir = dirname(realpathSync(fileURLToPath(pluginUrl))) } catch { pluginDir = dirname(fileURLToPath(pluginUrl)) }
+  const envRoot = typeof env.YOS_ROOT === 'string' ? env.YOS_ROOT.trim() : ''
+  if (envRoot) return resolve(expandHome(envRoot))
+  const pluginsDir = dirname(pluginDir)
+  const toolsDir = dirname(pluginsDir)
+  if (basename(pluginsDir).toLowerCase() === 'dsh-plugins' && basename(toolsDir).toLowerCase() === 'tools') return dirname(toolsDir)
+  return ''
+}
+
 function normalizePath(path) {
   const abs = resolve(path)
   return process.platform === 'win32' ? abs.toLowerCase() : abs
@@ -62,6 +76,7 @@ function normalizePath(path) {
 
 function makeConfig(optionConfig) {
   const fileConfig = readConfigFile()
+  const root = resolvePluginRoot()
   const c = {
     ...DEFAULTS,
     ...fileConfig,
@@ -71,9 +86,9 @@ function makeConfig(optionConfig) {
     ? c.writeTools.filter((x) => typeof x === 'string' && x.length > 0)
     : DEFAULTS.writeTools
   return {
-    workspace: typeof c.workspace === 'string' && c.workspace.trim() !== '' ? normalizePath(expandHome(c.workspace.trim())) : null,
+    workspace: typeof c.workspace === 'string' && c.workspace.trim() !== '' ? normalizePath(resolve(root || '.', expandHome(c.workspace.trim()))) : null,
     document: typeof c.document === 'string' && c.document.trim() !== '' ? c.document.trim() : DEFAULTS.document,
-    logFile: typeof c.logFile === 'string' && c.logFile.trim() !== '' ? resolve(expandHome(c.logFile.trim())) : '',
+    logFile: typeof c.logFile === 'string' && c.logFile.trim() !== '' ? resolve(root || '.', expandHome(c.logFile.trim())) : '',
     writeTools: new Set(writeTools),
     includeDomainDocCheck: c.includeDomainDocCheck !== false,
     reminder: typeof c.reminder === 'string' && c.reminder.trim() !== '' ? c.reminder : '',

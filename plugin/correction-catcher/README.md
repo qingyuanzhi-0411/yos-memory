@@ -17,6 +17,7 @@
 ## 配置
 
 在插件目录放 `config.json`（不提交；仓库 `.gitignore` 已忽略），或在 bundle 的 config 里传同名字段。
+相对路径的 `workspace` / `logFile` 以插件所在 DSH 根为基准（插件放在 `<根>/tools/dsh-plugins/<插件>` 时自动推导，经 junction 加载也可）；可用 `YOS_ROOT` 显式指定根，绝对路径与 `~` 语义不变。
 
 ```json
 {
@@ -53,7 +54,7 @@ node --check index.js
 node test.mjs
 ```
 
-`test.mjs` 覆盖：中文默认命中、不命中、workspace / 子会话过滤、`extraPatterns`、关掉默认词、自定义提醒、已有 notice 去重、可选日志写入。
+`test.mjs` 覆盖：中文默认命中、不命中、workspace / 子会话过滤、`extraPatterns`、关掉默认词、自定义提醒、已有 notice 去重、可选日志写入，以及物理安装布局 / `YOS_ROOT` 根推导。
 
 ## 边界与隐私
 

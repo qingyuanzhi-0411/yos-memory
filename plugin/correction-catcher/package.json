@@ -1,6 +1,6 @@
 {
   "name": "dsh-correction-catcher",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "用户纠正你时，在下一步插入「先记一行」的提醒；可选把原话记进本地日志。",
   "license": "MIT",

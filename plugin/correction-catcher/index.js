@@ -7,12 +7,15 @@
  *   2. 可选：把命中的原话追加到 config.json 指定的本地日志（默认关闭）。
  *
  * 它不写任何记忆文件。去掉配置就是所有根会话生效；workspace 可缩小范围。
+ * 放在 <DSH 根>/tools/dsh-plugins/<插件> 时，相对路径以该根为基准（兼容 junction）；
+ * 也可用 YOS_ROOT 显式指定根。命令行/配置中的绝对路径不受影响。
  */
 
 import { randomUUID } from 'node:crypto'
-import { appendFileSync, mkdirSync, readFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, readFileSync, realpathSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 export const name = 'correction-catcher'
 export const inject = ['systemPrompt']
@@ -63,6 +66,17 @@ function expandHome(value) {
   return value
 }
 
+export function resolvePluginRoot({ pluginUrl = import.meta.url, env = process.env } = {}) {
+  let pluginDir = ''
+  try { pluginDir = dirname(realpathSync(fileURLToPath(pluginUrl))) } catch { pluginDir = dirname(fileURLToPath(pluginUrl)) }
+  const envRoot = typeof env.YOS_ROOT === 'string' ? env.YOS_ROOT.trim() : ''
+  if (envRoot) return resolve(expandHome(envRoot))
+  const pluginsDir = dirname(pluginDir)
+  const toolsDir = dirname(pluginsDir)
+  if (basename(pluginsDir).toLowerCase() === 'dsh-plugins' && basename(toolsDir).toLowerCase() === 'tools') return dirname(toolsDir)
+  return ''
+}
+
 function normalizePath(path) {
   const abs = resolve(path)
   return process.platform === 'win32' ? abs.toLowerCase() : abs
@@ -70,6 +84,7 @@ function normalizePath(path) {
 
 function makeConfig(optionConfig) {
   const fileConfig = readConfigFile()
+  const root = resolvePluginRoot()
   const c = {
     ...DEFAULTS,
     ...fileConfig,
@@ -77,8 +92,8 @@ function makeConfig(optionConfig) {
   }
   const maxChars = Number.isFinite(Number(c.maxChars)) && Number(c.maxChars) > 0 ? Math.floor(Number(c.maxChars)) : DEFAULTS.maxChars
   return {
-    workspace: typeof c.workspace === 'string' && c.workspace.trim() !== '' ? normalizePath(expandHome(c.workspace.trim())) : null,
-    logFile: typeof c.logFile === 'string' && c.logFile.trim() !== '' ? resolve(expandHome(c.logFile.trim())) : '',
+    workspace: typeof c.workspace === 'string' && c.workspace.trim() !== '' ? normalizePath(resolve(root || '.', expandHome(c.workspace.trim()))) : null,
+    logFile: typeof c.logFile === 'string' && c.logFile.trim() !== '' ? resolve(root || '.', expandHome(c.logFile.trim())) : '',
     reminder: typeof c.reminder === 'string' && c.reminder.trim() !== '' ? c.reminder : DEFAULT_REMINDER,
     systemPrompt: c.systemPrompt == null ? '' : String(c.systemPrompt),
     maxChars,

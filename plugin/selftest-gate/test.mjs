@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+import { homedir, tmpdir } from 'node:os'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -24,6 +24,34 @@ try {
   process.env.YOS_WORKSPACE = workspace
 
   const mod = await import(pathToFileURL(join(HERE, 'index.js')).href)
+
+  // 0) Root resolution: physical install layout (and junction-resolved path), env override,
+  //    config override, and the public-repo fallback to ~/notes.
+  const repoUrl = pathToFileURL(join(HERE, 'index.js')).href
+  const installedUrl = pathToFileURL(join(base, 'portable', 'tools', 'dsh-plugins', 'selftest-gate', 'index.js')).href
+  const installed = mod.resolveGateRoots({ pluginUrl: installedUrl, env: {}, config: {} })
+  assert.equal(installed.root, resolve(base, 'portable'))
+  assert.equal(installed.notes, join(resolve(base, 'portable'), 'notes'))
+  assert.equal(installed.workspace, join(resolve(base, 'portable'), 'workspace'))
+  const repoDefault = mod.resolveGateRoots({ pluginUrl: repoUrl, env: {}, config: {} })
+  assert.equal(repoDefault.root, '')
+  assert.equal(repoDefault.notes, join(homedir(), 'notes'))
+  assert.equal(repoDefault.workspace, repoDefault.notes)
+  const forcedRoot = join(base, 'forced-root')
+  const forced = mod.resolveGateRoots({ pluginUrl: repoUrl, env: { YOS_ROOT: forcedRoot }, config: {} })
+  assert.equal(forced.root, resolve(forcedRoot))
+  assert.equal(forced.notes, join(resolve(forcedRoot), 'notes'))
+  assert.equal(forced.workspace, join(resolve(forcedRoot), 'workspace'))
+  const cfgNotes = join(base, 'cfg-notes')
+  const cfgWorkspace = join(base, 'cfg-workspace')
+  const fromConfig = mod.resolveGateRoots({ pluginUrl: repoUrl, env: { YOS_ROOT: forcedRoot }, config: { notesRoot: cfgNotes, workspace: cfgWorkspace } })
+  assert.equal(fromConfig.notes, resolve(cfgNotes))
+  assert.equal(fromConfig.workspace, resolve(cfgWorkspace))
+  const envNotes = join(base, 'env-notes')
+  const envWorkspace = join(base, 'env-workspace')
+  const fromEnv = mod.resolveGateRoots({ pluginUrl: repoUrl, env: { YOS_NOTES: envNotes, YOS_WORKSPACE: envWorkspace }, config: { notesRoot: cfgNotes, workspace: cfgWorkspace } })
+  assert.equal(fromEnv.notes, resolve(envNotes))
+  assert.equal(fromEnv.workspace, resolve(envWorkspace))
 
   // 1) Real selftest invocations are accepted; operators/substrings/params are not.
   const allowed = [

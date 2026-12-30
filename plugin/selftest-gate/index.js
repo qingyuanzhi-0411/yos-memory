@@ -19,13 +19,15 @@
  *      - 捕获 selftest -Record；若记录文件在 60 秒内变成满分 n/n，则解除拦截并写下 pass
  *      - 解锁前核对对话里是否写了 1–10 的编号答案
  *
- * 路径优先级：环境变量 YOS_NOTES / YOS_WORKSPACE → 插件目录的 config.json → ~/notes。
+ * 路径优先级：环境变量 YOS_NOTES / YOS_WORKSPACE → 插件目录的 config.json →
+ * YOS_ROOT 或插件物理位置（<根>/tools/dsh-plugins/<插件>，兼容 junction）推出的根 → ~/notes。
  * 它只能证明「分数被记下来了」，证明不了答案对不对。所有异常一律放行，避免把会话锁死。
  */
 import { createHash, randomUUID } from 'node:crypto'
-import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { basename, isAbsolute, join, resolve, sep } from 'node:path'
+import { basename, dirname, isAbsolute, join, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 export const name = 'selftest-gate'
 export const inject = ['tools']
@@ -50,8 +52,30 @@ function expandHome(value) {
 }
 
 const CFG = loadConfig()
-const NOTES = resolve(expandHome(process.env.YOS_NOTES || CFG.notesRoot) || join(homedir(), 'notes'))
-const WORKSPACE = resolve(expandHome(process.env.YOS_WORKSPACE || CFG.workspace) || NOTES)
+export function resolveGateRoots({ pluginUrl = import.meta.url, env = process.env, config = {} } = {}) {
+  let pluginDir = ''
+  try { pluginDir = dirname(realpathSync(fileURLToPath(pluginUrl))) } catch { pluginDir = dirname(fileURLToPath(pluginUrl)) }
+  const envRoot = typeof env.YOS_ROOT === 'string' ? env.YOS_ROOT.trim() : ''
+  let root = envRoot ? resolve(expandHome(envRoot)) : ''
+  if (!root) {
+    const pluginsDir = dirname(pluginDir)
+    const toolsDir = dirname(pluginsDir)
+    if (basename(pluginsDir).toLowerCase() === 'dsh-plugins' && basename(toolsDir).toLowerCase() === 'tools') {
+      root = dirname(toolsDir)
+    }
+  }
+  const envNotes = typeof env.YOS_NOTES === 'string' ? env.YOS_NOTES.trim() : ''
+  const cfgNotes = typeof config.notesRoot === 'string' ? config.notesRoot.trim() : ''
+  const envWorkspace = typeof env.YOS_WORKSPACE === 'string' ? env.YOS_WORKSPACE.trim() : ''
+  const cfgWorkspace = typeof config.workspace === 'string' ? config.workspace.trim() : ''
+  const notes = envNotes || cfgNotes ? resolve(expandHome(envNotes || cfgNotes)) : root ? join(root, 'notes') : join(homedir(), 'notes')
+  const workspace = envWorkspace || cfgWorkspace ? resolve(expandHome(envWorkspace || cfgWorkspace)) : root ? join(root, 'workspace') : notes
+  return { root, pluginDir, notes, workspace }
+}
+
+const ROOTS = resolveGateRoots({ config: CFG })
+const NOTES = ROOTS.notes
+const WORKSPACE = ROOTS.workspace
 const TOOLS = join(NOTES, 'tools')
 const SCRIPT_CANDIDATES = ['yos.py', 'notes', 'notes.cmd', 'selftest.ps1'].map((n) => join(TOOLS, n))
 const SCRIPT = SCRIPT_CANDIDATES.find((p) => existsSync(p)) || SCRIPT_CANDIDATES[0]

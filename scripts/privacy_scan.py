@@ -35,7 +35,7 @@ for _stream in (sys.stdout, sys.stderr):
 # 只扫已知文本类型，避免读图片/压缩包。除原有类型外，补上仓库和其他项目常见的文本扩展
 # （尤其 .mjs：公开插件的测试就在这个扩展名里）。
 SUFFIXES = {
-    '.md', '.markdown', '.mdx', '.txt', '.rst', '.tex',
+    '.md', '.markdown', '.mdx', '.txt', '.rst', '.tex', '.log',
     '.ps1', '.psm1', '.psd1', '.cmd', '.bat', '.sh', '.bash', '.zsh', '.fish',
     '.js', '.mjs', '.cjs', '.jsx', '.ts', '.mts', '.cts', '.tsx',
     '.json', '.jsonc', '.json5', '.yml', '.yaml', '.toml', '.ini', '.cfg', '.conf',
